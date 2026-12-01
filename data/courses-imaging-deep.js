@@ -1,7 +1,8 @@
 /* Windows deployment and imaging depth road (backlog: Depth programme, item "Intune and Windows deployment", part 2 of 2).
    Part 2 of this item is in progress: this file adds the first 3 Professional modules to the "imaging" course
    (classic Autopilot vs Autopilot device preparation, WinPE and offline DISM servicing, in-place upgrades and Windows 11 readiness).
-   Still open for this item: Foundation and Senior modules, a casebook, a capstone lab and 10 interview questions.
+   2026-12-02 added 2 Foundation modules (Configuration Manager OSD task sequences, USMT and OneDrive user state).
+   Still open for this item: 2 Senior modules, a casebook, a capstone lab and 10 interview questions.
    Progress keys use the module id, so reordering keeps everyone's progress.
    Facts checked on Microsoft Learn and in web search, 30 Nov 2026:
    - Autopilot device preparation (Windows Autopilot V2) supports Microsoft Entra join only (Microsoft Learn FAQ). Classic Autopilot
@@ -129,6 +130,86 @@
     ["Which statement about rollback is correct?", ["It replaces a backup", "It is not a backup", "It keeps data forever", "It runs only on Windows Server"], 1]
   ]}
   ];
+
+  // Foundation modules for part 2 (2026-12-02): placed right after the "deploy" module so the course reads Foundation to Professional.
+  const found = [
+
+  { id: "osd", title: "Configuration Manager OSD: the task sequence", level: "Foundation", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Configuration Manager (ConfigMgr) is Microsoft's on-premises management system. Its operating system deployment (OSD) feature installs Windows on many PCs from one recipe, called a task sequence. The recipe starts a small Windows (Windows PE), partitions the disk, applies an image, adds drivers and apps, and then hands the PC to the user."],
+    ["parts", [["Boot image", "The Windows PE that starts the PC from network (PXE) or USB and runs the task sequence. It must have the network and storage drivers for the hardware"],
+      ["OS image", "The Windows edition (install.wim) that is copied to the disk. It is stored as an operating system image in ConfigMgr"],
+      ["Driver package", "Drivers for one hardware model, added to the task sequence so the same image works on different laptops"],
+      ["Distribution point", "The server that holds the files. PXE must be enabled on it for network boot"]]],
+    ["eg", "A hospital IT team rebuilds 60 ward PCs after a fault. They plug each PC into the network, press F12, choose the deployment, and the task sequence wipes the disk, applies Windows 11, installs the drivers for the model and the ward apps. The technician only checks the result at the end."],
+    ["part", "2", "Go deeper"],
+    ["h", "The steps of a typical task sequence"],
+    ["steps", ["Partition and format the disk (the UEFI layout for Windows 11 creates EFI, MSR and Windows partitions)",
+      "Apply the OS image to the Windows partition",
+      "Apply the driver package that matches the model",
+      "Install the required applications and run scripts",
+      "Restore the user state (if a migration is part of the job)",
+      "Set the computer name, the domain join or the Entra join, then finish"]],
+    ["h", "Where the content must be before a deployment"],
+    ["p", "Every file a task sequence uses (boot image, OS image, driver packages, applications) must be distributed to at least one distribution point before the deployment runs. In the console this is done with Update Distribution Points on the boot image. A new boot image without a distribution point is the most common reason a PC says it cannot find the task sequence."],
+    ["cmd", "Import-Module \"$env:SMS_ADMIN_UI_PATH\\..\\ConfigurationManager.psd1\"; Set-Location \"CM01:\"", "Loads the ConfigMgr PowerShell module and moves to the site drive. CM01 is the site code in this example; use your own"],
+    ["cmd", "Get-CMTaskSequence | Select-Object Name, PackageID", "Lists the task sequences of the site, so you can check the name before you deploy one"],
+    ["h", "Two checks that save hours"],
+    ["steps", ["Press F8 in Windows PE (if the boot image has the command shell enabled in a test lab) and run ipconfig: if there is no IP address, the NIC driver is missing from the boot image",
+      "Read smsts.log (in X:\\Windows\\Temp\\SMSTSLog during setup) for the first error; the last line with an error code is the step that failed"]],
+    ["warn", "The Microsoft Deployment Toolkit (MDT) is retired and gets no updates (see the Deployment methods module). ConfigMgr OSD is still supported, but it needs a site server, distribution points and staff who know the console. Check the current ConfigMgr version on Microsoft Learn before you plan: Microsoft moved to an annual release cadence, and third-party sites list different update dates."],
+    ["part", "3", "Practice"],
+    ["steps", ["Read the list of boot images and OS images in a ConfigMgr lab (or the Microsoft Learn sandbox screenshots) and write down which one would start a PXE boot",
+      "Draw the task sequence above on paper and mark the step that applies the driver package",
+      "Find where smsts.log is kept and write down the three lines you would read first when a deployment fails"]],
+    ["done", ["I can name the boot image, OS image, driver package and distribution point in one sentence each", "I know that content must be on a distribution point before the deployment", "I can say where to look first when a task sequence fails"]],
+    ["sum", ["A task sequence is a recipe: partition, image, drivers, apps, user state, join", "The boot image needs the NIC and storage drivers", "Content must be on a distribution point", "Read smsts.log to find the failing step"]]
+  ], quiz: [
+    ["What does the boot image do in a ConfigMgr deployment?", ["Starts the PC into Windows PE to run the task sequence", "Stores the user files", "Installs Microsoft Office", "Creates the Entra ID account"], 0],
+    ["Which file tells you which task sequence step failed?", ["smsts.log", "unattend.xml", "hosts", "boot.ini"], 0],
+    ["Why must the content be on a distribution point before a deployment?", ["The PC downloads the files from it", "It makes the PC faster after the install", "It removes the product key", "It encrypts the disk"], 0]
+  ]},
+
+  { id: "usmt", title: "User state migration with USMT and OneDrive", level: "Foundation", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "When a user gets a new PC, the desktop, documents, browser favourites and Outlook settings should be there on the first day. The User State Migration Tool (USMT) copies these from the old PC into a store, and then restores them on the new PC. Many companies now use OneDrive Known Folder Move instead, so part of the work happens in the cloud."],
+    ["parts", [["ScanState", "Runs on the old PC. It collects files and settings into a store (a folder on a share or a USB drive). It does not change the old PC"],
+      ["LoadState", "Runs on the new PC. It reads the store and puts the files and settings back into each user profile"],
+      ["Store", "The folder that holds the migrated data. Protect it: it contains personal files and it must be deleted after the job"],
+      ["OneDrive Known Folder Move", "Desktop, Documents and Pictures are kept in OneDrive, so they come back when the user signs in"]]],
+    ["eg", "A lawyer moves from an old laptop to a new one. Her Documents and Desktop are already in OneDrive, so they return at sign-in. Her Outlook profile and browser favourites are migrated with USMT from the old PC, and her local CAD templates are kept in the store as one extra folder."],
+    ["part", "2", "Go deeper"],
+    ["h", "The two commands"],
+    ["cmd", "ScanState.exe \\\\server\\share\\migration\\mystore /i:MigDocs.xml /i:MigApp.xml /o /v:13 /l:ScanState.log", "/i reads the rule files (what to migrate), /o overwrites an old store, /v:13 turns on verbose logs, /l writes the log"],
+    ["cmd", "LoadState.exe \\\\server\\share\\migration\\mystore /i:MigDocs.xml /i:MigApp.xml /v:13 /l:LoadState.log", "Restores the store on the new PC. Run it as an administrator and sign out afterwards, because some settings only apply at the next sign-in"],
+    ["h", "Choose which users to move"],
+    ["p", "By default USMT migrates every profile on the old PC. Use the user options to limit it. These examples come from Microsoft Learn."],
+    ["cmd", "ScanState.exe \\\\server\\share\\migration\\mystore /ue:*\\* /ui:contoso\\*", "Include only the domain users of the Contoso domain and exclude all other users"],
+    ["cmd", "ScanState.exe \\\\server\\share\\migration\\mystore /uel:90", "Migrate only users who logged on, or whose accounts changed, within the last 90 days"],
+    ["cmd", "LoadState.exe \\\\server\\share\\migration\\mystore /lac /lae", "Creates local accounts on the new PC (/lac) and enables them (/lae). Without /lac, local accounts are not restored"],
+    ["h", "Encrypted files"],
+    ["p", "By default ScanState stops when it finds an EFS-encrypted file. /efs:decryptcopy decrypts it when it can, and fails if it cannot. /efs:copyraw keeps the file encrypted and moves the certificate, so the file works on the new PC only after the certificate is restored."],
+    ["warn", "A migration store holds personal data. Put it on a share with limited permissions, use an encrypted USB drive for offline work, and delete it after the user signs in and confirms the result. Check the migration rules for each application: a rule can keep a setting but not a licence or a database connection."],
+    ["tip", "Good field answer: 'Documents and Desktop come back from OneDrive at sign-in. For the rest I run ScanState on the old PC and LoadState on the new one, then I check the log for skipped files before I delete the store.'"],
+    ["part", "3", "Practice"],
+    ["steps", ["Create a folder called mystore on a lab share and run ScanState with /o and /v:13 on your test VM",
+      "Open ScanState.log and find one line that shows a migrated user profile",
+      "Repeat with /uel:1 and compare the number of migrated users in the two logs"]],
+    ["done", ["I can explain ScanState and LoadState in one sentence each", "I know what /ue and /ui do and used one of them", "I know why the store must be deleted after the job"]],
+    ["sum", ["ScanState on the old PC, LoadState on the new PC", "OneDrive Known Folder Move covers the usual folders", "Limit users with /ue, /ui and /uel", "The store holds personal data: protect it and delete it"]]
+  ], quiz: [
+    ["Which tool runs on the old PC and collects the user data?", ["ScanState", "LoadState", "DISM", "Sysprep"], 0],
+    ["Which option migrates only users who logged on in the last 90 days?", ["/uel:90", "/ue:90", "/efs:skip", "/lac"], 0],
+    ["Why must local accounts use /lac on LoadState?", ["Without it, local accounts are not created on the new PC", "It deletes the old store", "It turns on BitLocker", "It joins the domain"], 0]
+  ]}
+
+  ];
+  found.forEach((m, k) => {
+    if (!c.modules.some((x) => x.id === m.id)) {
+      const i = c.modules.findIndex((x) => x.id === "deploy");
+      c.modules.splice(i + 1 + k, 0, m);
+    }
+  });
 
   mods.forEach((m) => { if (!c.modules.some((x) => x.id === m.id)) c.modules.push(m); });
 })();
