@@ -3,7 +3,7 @@
    (classic Autopilot vs Autopilot device preparation, WinPE and offline DISM servicing, in-place upgrades and Windows 11 readiness).
    2026-12-02 added 2 Foundation modules (Configuration Manager OSD task sequences, USMT and OneDrive user state).
    2026-12-02 (second run) added a casebook (Professional) and 2 Senior modules (deployment estate design, Windows 11 migration at scale).
-   Still open for this item: a capstone lab and 10 interview questions.
+   2026-12-02 (third run) added the capstone lab and 10 interview questions: part 2 is complete.
    Facts checked on Microsoft Learn, 2 Dec 2026:
    - MDT: "immediate retirement notice" page (last updated 6 Jan 2026): no updates, fixes or support; ConfigMgr removed support for MDT
      integration in the first release after 10 Oct 2025; remove MDT steps first, then the integration. ConfigMgr OSD stays supported.
@@ -33,8 +33,8 @@
 (function () {
   const c = (window.COURSES || []).find((x) => x.id === "imaging");
   if (!c) return;
-  c.hours = 10;
-  c.short = "WIM images, DISM and WinPE servicing, Sysprep, WDS/PXE, Autopilot (classic and device preparation), Configuration Manager OSD, user-state migration and in-place upgrades to Windows 11.";
+  c.hours = 14;
+  c.short = "WIM images, DISM and WinPE servicing, Sysprep, WDS/PXE, Autopilot (classic and device preparation), Configuration Manager OSD, user-state migration, in-place upgrades to Windows 11, a casebook, a capstone lab and interview practice.";
   c.cert = "Part of MD-102; daily work in field and desktop support";
 
   const lvl = { images: "Foundation", deploy: "Foundation" };
@@ -348,4 +348,125 @@
 
   ];
   later.forEach((m) => { if (!c.modules.some((x) => x.id === m.id)) c.modules.push(m); });
+
+  // Part 2c (2026-12-02, third run): capstone lab and 10 interview questions. This completes part 2 of the backlog item.
+  // Facts checked on Microsoft Learn, 2 Dec 2026:
+  // - ADK download page: ADK 10.1.26100.9457 (September 2026) with its Windows PE add-on supports Windows 11 26H2, 25H2, 24H2 and
+  //   earlier supported versions, plus Windows Server 2025 and 2022. ADK 10.1.28000.3481 (October 2026) is only for Windows 11 26H1.
+  //   The page also asks all ADK users to apply the latest ADK servicing patch (WSIM issue CVE-2026-25166). 32-bit WinPE is gone since 22H2.
+  // - MDT supports no ADK newer than the ADK for Windows 10, version 2004 (Customize Windows PE boot images page).
+  // - Device preparation: Windows 11 24H2 or later, or 22H2/23H2 with KB5035942; Entra join only; no pre-provisioning, self-deploying,
+  //   existing devices or Autopilot Reset. The Learn comparison page lists "up to 25 essential applications" and "up to 10 scripts" in one
+  //   table but "install more than 10 applications during OOBE: no" in another, so the two tables disagree on the app limit.
+  // - Device association (added 27 Aug 2026) needs a physical device with TPM 2.0; virtual machines are not supported.
+  // - Autopilot device guidelines: a test VM needs at least 2 processors and 4 GB memory.
+  const final = [
+
+  { id: "imgcapstone", title: "Capstone lab: deploy the PCs of 'Fahrradwerk Lindner GmbH'", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "A fictional bicycle factory with 120 PCs: 80 office laptops that should become cloud-managed, 30 workshop PCs that run an old ERP client and stay domain joined for now, and 10 Windows 10 PCs that nobody has touched since 2019. You build every deployment path in a Hyper-V lab, move real user data, upgrade the old machines, break things on purpose, fix them from logs and hand it all over. At the end you can explain every tool in this course with your own lab as the example."],
+    ["parts", [["Path A: new office laptops", "Autopilot device preparation (Entra join, Windows 11). Fast, no image"],
+      ["Path B: workshop PCs", "Wipe-and-load with a task sequence or a WinPE + DISM image, domain joined, user data moved with USMT"],
+      ["Path C: old Windows 10 PCs", "In-place upgrade to Windows 11 after a compatibility scan, or a 'replace' decision if the hardware fails"],
+      ["Path D: the ones that do not fit", "Classic Autopilot for the shared kiosk PC at the gate (self-deploying needs classic, and a physical TPM)"]]],
+    ["tip", "Lab only: a trial Intune tenant, Hyper-V VMs and made-up names. Never use a real company's name, devices, hashes or user data."],
+    ["part", "2", "Go deeper"],
+    ["h", "Stage 1: the toolbox (day 1)"],
+    ["steps", ["Install the Windows ADK and the separate Windows PE add-on. On 2 Dec 2026 Microsoft Learn lists ADK 10.1.26100.9457 (September 2026) for Windows 11 26H2, 25H2 and 24H2; the newer 10.1.28000 kit is only for 26H1. Then apply the latest ADK servicing patch the page links to",
+      "Build WinPE media and boot one empty Generation 2 VM from it",
+      "Create the VMs: one host for ConfigMgr (optional, heavy), DC01 for the domain, and three client VMs: Generation 2, 2 or more processors, at least 4 GB RAM, Secure Boot on, virtual TPM on",
+      "Write down every version you installed in a 'build sheet'. Interviewers love a build sheet"]],
+    ["cmd", "copype amd64 C:\\WinPE_amd64\nMakeWinPEMedia /ISO C:\\WinPE_amd64 C:\\Lab\\WinPE_amd64.iso", "Run in an elevated 'Deployment and Imaging Tools Environment' prompt. copype copies the WinPE files; MakeWinPEMedia makes a bootable ISO"],
+    ["cmd", "New-VM -Name LAB-W11-01 -Generation 2 -MemoryStartupBytes 4GB -NewVHDPath C:\\Lab\\LAB-W11-01.vhdx -NewVHDSizeBytes 80GB -SwitchName LabSwitch\nSet-VMProcessor -VMName LAB-W11-01 -Count 2\nSet-VMKeyProtector -VMName LAB-W11-01 -NewLocalKeyProtector\nEnable-VMTPM -VMName LAB-W11-01", "Hyper-V on the host: a Windows 11 capable VM with a virtual TPM. Without the key protector Enable-VMTPM fails"],
+    ["h", "Stage 2: Path B, the image (day 2)"],
+    ["steps", ["Copy install.wim from the Windows 11 ISO, list its indexes and pick Enterprise or Pro",
+      "Mount it, add the latest cumulative update, enable one optional feature, commit and export a clean copy",
+      "Apply it to a VM from WinPE with DISM, create boot files, start it and check the build number",
+      "If you run ConfigMgr: import the same image and build a task sequence (format disk, apply OS, drivers, join domain, install the ERP client package). If not, write the same steps as a numbered DISM script"]],
+    ["cmd", "dism /Get-WimInfo /WimFile:C:\\Img\\install.wim\ndism /Mount-Image /ImageFile:C:\\Img\\install.wim /Index:3 /MountDir:C:\\Mount\ndism /Image:C:\\Mount /Add-Package /PackagePath:C:\\Updates\\lcu.msu\ndism /Unmount-Image /MountDir:C:\\Mount /Commit\ndism /Export-Image /SourceImageFile:C:\\Img\\install.wim /SourceIndex:3 /DestinationImageFile:C:\\Img\\lindner.wim", "Index 3 is an example; use the index /Get-WimInfo shows for your edition. Export removes unused space and gives you a single-index file"],
+    ["cmd", "dism /Apply-Image /ImageFile:E:\\lindner.wim /Index:1 /ApplyDir:W:\\\nbcdboot W:\\Windows /s S: /f UEFI", "Inside WinPE, after diskpart created the EFI partition (S:) and the Windows partition (W:)"],
+    ["h", "Stage 3: Path B, the user data (day 3)"],
+    ["steps", ["On an 'old' VM, sign in as a test user, create files on the desktop and in Documents, set a wallpaper and a mapped drive",
+      "Run ScanState to a store on a file share, only for that user, with a log",
+      "Re-image the VM with your image from stage 2, join the domain, then run LoadState",
+      "Check: files, wallpaper and the mapped drive are back. If not, read the log and the /v:5 output, fix, repeat"]],
+    ["cmd", "scanstate \\\\DC01\\USMT$\\PC07 /i:migdocs.xml /i:migapp.xml /ue:*\\* /ui:LINDNER\\anna /o /c /v:5 /l:C:\\Temp\\scan.log\nloadstate \\\\DC01\\USMT$\\PC07 /i:migdocs.xml /i:migapp.xml /ue:*\\* /ui:LINDNER\\anna /c /v:5 /l:C:\\Temp\\load.log", "/ue:*\\* excludes everyone, /ui: includes one user back. Use the same XML files for scan and load"],
+    ["h", "Stage 4: Path C, the upgrade (day 4)"],
+    ["steps", ["Install Windows 10 22H2 on one Generation 2 VM with a virtual TPM and one Generation 1 VM (no TPM, no UEFI)",
+      "Run a compatibility scan only on both, read the exit code and the Panther logs",
+      "Upgrade the Generation 2 VM in place; the Generation 1 VM gets the decision 'replace' (Generation 1 VMs cannot be upgraded to Windows 11 in place)",
+      "Write the decision for each device in a table: upgrade, replace or ESU, with the reason"]],
+    ["cmd", "D:\\setup.exe /auto upgrade /quiet /compat scanonly /noreboot\n$LASTEXITCODE", "A scan without changing anything. 0xC1900210 means no compatibility issues; 0xC1900208 means an app blocks the upgrade (the Panther logs name it)"],
+    ["h", "Stage 5: Paths A and D, Autopilot (day 5)"],
+    ["steps", ["Path A: a device preparation policy with a device security group, the company browser and the VPN client, Entra join. Test with a Windows 11 24H2 or later VM",
+      "Path D: classic Autopilot with a hardware hash upload and a user-driven profile in the lab (self-deploying needs a physical TPM 2.0, so write it as a design note instead of testing it)",
+      "Read the device preparation deployment report and the classic Autopilot report and note the difference in delay",
+      "Remember: classic profiles win if a device has a classic registration. Deregister before you test device preparation on the same VM"]],
+    ["warn", "Do not try device association on a VM: Microsoft Learn says it needs a physical device with a working TPM 2.0. Read about it, put it in your design notes, and test it only if you have a spare physical PC."],
+    ["h", "Stage 6: break it, fix it (days 6 and 7)"],
+    ["parts", [["Missing driver", "Remove the network driver from your boot image, PXE or ISO boot a VM, see it fail, add the driver with DISM /Add-Driver, test again"],
+      ["Wrong index", "Apply index 1 (Home) instead of Enterprise. Notice it, explain how you would catch it in a task sequence"],
+      ["USMT misses data", "Put files in C:\\Data (not a user folder). They do not migrate. Fix it with a custom XML rule or a OneDrive Known Folder Move decision"],
+      ["Upgrade blocked", "Install an old app that blocks the upgrade, read the code and the log, remove or update the app"],
+      ["Autopilot clash", "Leave a classic registration on a VM and assign device preparation. Watch the classic profile win, then fix it"]]],
+    ["h", "Deliverables"],
+    ["parts", [["Build sheet", "Every version: ADK, WinPE add-on, servicing patch, Windows build, cumulative update"],
+      ["Decision record", "Which path for which device group, and why (one page)"],
+      ["Runbooks", "Re-image a workshop PC, move a user, upgrade a Windows 10 PC, Autopilot a new laptop, what to do when it fails"],
+      ["Repo", "Scripts and XML files on GitHub, without hashes, serial numbers, tenant IDs or product keys"],
+      ["Lessons learned", "Three things that broke and what you changed"]]],
+    ["part", "3", "Practice"],
+    ["steps", ["Do the six stages over about seven lab days", "Record a 3-minute screen video: one workshop PC from WinPE to the desktop with the user's files back",
+      "Ask the KI tutor to review your decision record like a senior endpoint engineer", "Put it on your CV as 'Windows deployment lab: WinPE and DISM imaging, USMT, in-place upgrade, Autopilot'"]],
+    ["done", ["All four paths built and documented", "User data moved and checked", "Five failures caused and fixed from logs", "Repo pushed without secrets or hashes"]],
+    ["sum", ["One estate, four paths: device preparation, image, upgrade, classic Autopilot", "Build sheet with every version", "Break it on purpose, fix it from logs", "Every device group has a written decision"]]
+  ], quiz: [
+    ["Which ADK does Microsoft Learn list for deploying Windows 11 25H2 (checked Dec 2026)?", ["ADK 10.1.26100.9457 with its WinPE add-on", "ADK for Windows 10 2004 only", "MDT 8456", "ADK 10.1.28000.3481, which is for 26H1 only"], 0],
+    ["Why can you not test device association on your Hyper-V VMs?", ["It needs a physical device with TPM 2.0; VMs are not supported", "Hyper-V has no network", "It only works on Windows 10", "It needs MDT"], 0],
+    ["setup.exe /compat scanonly returns 0xC1900210. What does it mean?", ["No compatibility issues found", "An app blocks the upgrade", "The disk is full", "The upgrade finished"], 0],
+    ["Files in C:\\Data did not migrate with migdocs.xml. Best fix?", ["Add a custom XML rule (or move the data to a known folder) and test again", "Re-run ScanState with no changes", "Disable USMT logging", "Use Autopilot reset"], 0]
+  ]},
+
+  { id: "imginterview", title: "Windows deployment interview: 10 questions with model answers", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Deployment interviews check if you know which tool fits which situation, if you can read a failure from logs, and if you plan before you push to 1,000 devices. Shape every answer like this: what the tool does, when you choose it, how you check it worked, and what you do when it fails. Use your capstone lab as the example in every answer."],
+    ["part", "2", "Go deeper"],
+    ["h", "1. Explain the difference between imaging and Autopilot."],
+    ["p", "Imaging (wipe-and-load) replaces what is on the disk with our own Windows image, usually from WinPE with a task sequence or DISM. Autopilot keeps the OEM's Windows and turns it into a company device on first start through Entra ID and Intune. Imaging gives full control and works offline or on-premises; Autopilot needs no image maintenance and can ship straight from the vendor to the user."],
+    ["h", "2. Classic Autopilot or device preparation: how do you decide?"],
+    ["p", "Device preparation fits new Windows 11 devices that are Entra joined only and need a short app list; it is simpler and its report is near real-time. Classic Autopilot is needed for hybrid join, Windows 10, pre-provisioning, self-deploying, Autopilot Reset, co-management, Teams Rooms or a long app list with ESP. They can live in one tenant, and a classic registration wins over a device preparation policy. Microsoft's own comparison tables differ on the exact app limit, so I check the current page before I promise a number."],
+    ["h", "3. What is WinPE and why does it matter?"],
+    ["p", "Windows PE is a small Windows that runs from RAM and is used by setup, task sequences and recovery tools. It needs the right storage and network drivers for the hardware, and it must match the ADK version. Because it boots before the full OS, it is also a Secure Boot topic: boot media must be built from a current ADK and patched."],
+    ["h", "4. Walk me through servicing an image offline."],
+    ["p", "Check the indexes with /Get-WimInfo, mount the right one, add the servicing stack and cumulative update, add drivers or features, check with /Get-Packages, unmount with /Commit, then export to a clean file. Then test the image on a VM before it goes to the distribution points. I keep a build sheet with each image version."],
+    ["h", "5. A task sequence fails on a new laptop model. What do you do?"],
+    ["p", "First smsts.log: in WinPE it is under X:\\Windows\\Temp\\SMSTSLog, later on the disk. If there is no IP address in WinPE, the boot image lacks a network driver. If the disk is not found, a storage driver is missing. I fix the boot image or driver package, update distribution points, test on one device, then release."],
+    ["h", "6. How do you keep users' data during a re-image?"],
+    ["p", "Two options: USMT with ScanState before and LoadState after, with migdocs.xml, migapp.xml and custom rules, or OneDrive Known Folder Move so the important folders are already in the cloud. Many companies use KFM for files and USMT only for special data or settings. Either way I test on a pilot user and read the logs, because data outside known folders is the usual miss."],
+    ["h", "7. How do you plan the move from Windows 10 to Windows 11?"],
+    ["p", "Data first: readiness and compatibility reports, fix 'Unknown' devices. Then waves: a pilot with every model and department, then growing waves with entry and exit criteria. Devices that fail hardware rules get a replace decision; the ones that must wait get Extended Security Updates. I report percent upgraded, decisions needed and the end date."],
+    ["h", "8. An in-place upgrade rolls back. Where do you look?"],
+    ["p", "The setup result code, then the Panther logs (setupact.log and setuperr.log under $WINDOWS.~BT). A compatibility scan with /compat scanonly tells me before the real run if an app or driver blocks it. Typical causes are an old security agent, a disk encryption tool, a driver or too little disk space."],
+    ["h", "9. Is MDT still an option?"],
+    ["p", "No. Microsoft has retired MDT: no updates, fixes or support, and it does not support any ADK newer than the one for Windows 10 version 2004. Configuration Manager removed MDT integration support, so I would remove MDT steps from task sequences first, then the integration. For new work I use ConfigMgr OSD, Autopilot or a scripted WinPE and DISM process."],
+    ["h", "10. What changed with Secure Boot and boot media?"],
+    ["p", "Microsoft's 2011 Secure Boot certificates expire during 2026 and the 2023 certificates replace them. Boot media and WinPE images must come from a current ADK and be patched, otherwise new or updated devices may not boot them. I never edit boot images by hand inside ConfigMgr; I rebuild them from the ADK and test on old and new hardware."],
+    ["h", "German phrases for the interview"],
+    ["parts", [["Wir haben das Image offline mit DISM aktualisiert.", "We updated the image offline with DISM."],
+      ["Zuerst schaue ich ins Protokoll der Tasksequenz.", "First I look at the task sequence log."],
+      ["Die Benutzerdaten haben wir mit USMT übernommen.", "We moved the user data with USMT."],
+      ["Für alte Geräte haben wir entschieden: ersetzen oder ESU.", "For old devices we decided: replace or ESU."]]],
+    ["part", "3", "Practice"],
+    ["steps", ["Answer each question out loud in under 2 minutes; record yourself", "Add one example from the Fahrradwerk Lindner lab to every answer", "Ask the KI tutor to interview you with these questions and to ask one follow-up each time", "Answer questions 5 and 6 in German"]],
+    ["done", ["I can answer all 10 without reading", "Every answer has a lab example", "I practised two answers in German"]],
+    ["sum", ["What it does, when to choose it, how to check, what if it fails", "Logs first: smsts.log, Panther, USMT logs", "Pilot before every wave", "MDT retired; current ADK and patched boot media"]]
+  ], quiz: [
+    ["Where is smsts.log while the task sequence still runs in WinPE?", ["X:\\Windows\\Temp\\SMSTSLog", "C:\\Users\\Public", "The Intune portal", "The DHCP server"], 0],
+    ["A task sequence in WinPE has no IP address. Most likely cause?", ["The boot image lacks the network driver", "The user has no licence", "OneDrive is full", "The printer is offline"], 0],
+    ["Which statement about MDT is correct (Dec 2026)?", ["It is retired and supports no ADK newer than the one for Windows 10 2004", "It is the recommended tool for Windows 11 26H2", "It replaced Autopilot", "It is part of Intune"], 0],
+    ["'Protokoll' in 'Protokoll der Tasksequenz' means...", ["Log", "Licence", "Image", "Driver"], 0]
+  ]}
+
+  ];
+  final.forEach((m) => { if (!c.modules.some((x) => x.id === m.id)) c.modules.push(m); });
 })();
