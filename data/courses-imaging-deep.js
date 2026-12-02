@@ -2,7 +2,18 @@
    Part 2 of this item is in progress: this file adds the first 3 Professional modules to the "imaging" course
    (classic Autopilot vs Autopilot device preparation, WinPE and offline DISM servicing, in-place upgrades and Windows 11 readiness).
    2026-12-02 added 2 Foundation modules (Configuration Manager OSD task sequences, USMT and OneDrive user state).
-   Still open for this item: 2 Senior modules, a casebook, a capstone lab and 10 interview questions.
+   2026-12-02 (second run) added a casebook (Professional) and 2 Senior modules (deployment estate design, Windows 11 migration at scale).
+   Still open for this item: a capstone lab and 10 interview questions.
+   Facts checked on Microsoft Learn, 2 Dec 2026:
+   - MDT: "immediate retirement notice" page (last updated 6 Jan 2026): no updates, fixes or support; ConfigMgr removed support for MDT
+     integration in the first release after 10 Oct 2025; remove MDT steps first, then the integration. ConfigMgr OSD stays supported.
+   - WDS boot.wim page: Windows 11 boot.wim workflows blocked; hands-free deployment off by default from the April 2026 release
+     (CVE-2026-0386 hardening); WDS deprecated beginning with the OS version after Windows Server 2025.
+   - Secure Boot: KEK CA 2011 expires 24 Jun 2026, UEFI CA 2011 27 Jun 2026, Windows Production PCA 2011 19 Oct 2026 (Learn table);
+     ADK 10.1.26100.1 (May 2024) boot images include the BlackLotus fix; never edit boot.<package_id>.wim by hand.
+   - Windows 10 ESU (Learn FAQ): 61 USD per device Year One, doubles each year, max three years, Year One starts Nov 2025, Windows 10 22H2
+     required, free in Windows 365, AVD and Azure VMs; LTSB/LTSC not covered.
+   - Intune readiness reports: statuses Low/Medium/High risk, Replace device, Upgraded, Unknown; diagnostic data latency up to about 52 hours.
    Progress keys use the module id, so reordering keeps everyone's progress.
    Facts checked on Microsoft Learn and in web search, 30 Nov 2026:
    - Autopilot device preparation (Windows Autopilot V2) supports Microsoft Entra join only (Microsoft Learn FAQ). Classic Autopilot
@@ -212,4 +223,129 @@
   });
 
   mods.forEach((m) => { if (!c.modules.some((x) => x.id === m.id)) c.modules.push(m); });
+
+  // Part 2b (2026-12-02, second run): casebook (Professional) and 2 Senior modules, appended after the Professional modules.
+  const later = [
+
+  { id: "imgcases", title: "Imaging casebook: six real deployment incidents", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Deployment incidents are loud: a whole floor of new PCs that will not start, a rollout that stops on a Monday. Each case below shows what people saw, what the admin checked, the real cause, the fix and what changed afterwards. Stop at 'Your move', decide, then read on."],
+    ["part", "2", "Go deeper"],
+    ["h", "Case 1: PXE stops working on the newest laptops"],
+    ["p", "Symptom: older PCs still boot from the network, but 30 new laptops show a Secure Boot violation right after the PXE download. Your move? The new laptops came with current firmware: the Secure Boot revocations for the BlackLotus bootkit (CVE-2023-24932) are already in their DBX, and the 2011 Microsoft certificates expired between June and October 2026. The boot image on the distribution point was built from an old ADK, so its boot manager is not trusted any more. Fix: update winpe.wim from a current ADK (Microsoft says ADK 10.1.26100.1 from May 2024 and later already contains the fix), then in ConfigMgr use 'Update Distribution Points' with 'Reload this boot image with the current Windows PE version', and recreate all USB and ISO media. Lesson: boot media age like milk. Rebuild them after every ADK, cumulative update or Secure Boot change."],
+    ["h", "Case 2: the task sequence dies in WinPE with no network"],
+    ["p", "Symptom: a new desktop model boots WinPE, shows 'Preparing network connections' and restarts. Your move? Press F8 (command support must be enabled on the boot image), run ipconfig: no IP address. SMSTS.log in X:\\Windows\\Temp\\SMSTS has no 'Found network adapter' line. The boot image lacks the network driver for this model. Fix: import the NIC driver into the driver catalog, add it to the boot image (network and storage drivers only), update the distribution points. Lesson: every new model starts with a WinPE test, before the first user ticket."],
+    ["h", "Case 3: the boot image that 'fixed itself' and then broke"],
+    ["p", "Symptom: after a colleague added a cumulative update directly to boot.<package_id>.wim on the server, clients fail to download the boot image with a hash mismatch. A week later the update is gone completely. Your move? Microsoft says never edit boot.<package_id>.wim by hand: the hash no longer matches, and any later change in the console rebuilds the file and throws the manual changes away. Fix: put the cumulative update into winpe.wim from the ADK, then reload the boot image in ConfigMgr. Lesson: change the source, not the generated copy."],
+    ["h", "Case 4: WDS unattended installs suddenly wait for clicks"],
+    ["p", "Symptom: a small branch office still uses Windows Deployment Services. After the April 2026 updates, PXE installs that used to run hands-free now stop at setup screens. Your move? Microsoft's WDS page says hands-free deployment is no longer supported by default from the April 2026 release (hardening for CVE-2026-0386). The office had also never noticed that boot.wim from Windows 11 media cannot be used with WDS at all, so they were deploying Windows 10. Fix: short term, read Microsoft's hardening guidance; real fix, move the office to Autopilot (or ConfigMgr OSD if on-premises is a must). Lesson: WDS is deprecated beginning with the Windows Server release after 2025, so treat any WDS site as a migration project."],
+    ["h", "Case 5: one Windows 11 wave, 60 failed upgrades"],
+    ["p", "Symptom: the second wave of the Windows 11 rollout shows 60 devices that roll back after the first restart. Your move? The Intune 'Windows feature update compatibility risks' report lists a third-party disk encryption agent with the issue 'Disk encryption blocking upgrade'. The pilot wave had no devices from the finance team, who are the only ones with that agent. Fix: update the agent to a supported version (or suspend its encryption as the vendor documents), then retry. Lesson: a pilot must contain every app and hardware combination, not only IT staff."],
+    ["h", "Case 6: Autopilot device preparation ignored on refurbished laptops"],
+    ["p", "Symptom: 20 laptops returned from a leasing partner should get the new device preparation flow, but they still show the old classic ESP. Your move? The hardware hashes are still registered for classic Autopilot. Classic profiles win over device preparation policies. Fix: deregister the devices from classic Autopilot, check they are in the right device group, then reset them. Lesson: device lifecycle includes cleaning up registrations when a device changes hands."],
+    ["h", "Patterns across all six"],
+    ["parts", [["Trust and age", "Cases 1 and 3: boot images and media must be rebuilt from the right source after security changes"],
+      ["New hardware", "Cases 2 and 5: every new model and every app combination needs a test before the rollout"],
+      ["Retired tools", "Case 4: MDT is retired, WDS is deprecated; old tools fail quietly"],
+      ["Lifecycle data", "Case 6: registrations and groups must follow the device"]]],
+    ["part", "3", "Practice"],
+    ["steps", ["Rebuild case 2 in your lab: boot a VM with a network card your boot image lacks, then add the driver", "Write a post-incident review for case 1 (timeline, cause, impact, actions, owner)",
+      "Make a checklist 'new hardware model' with five tests before the first rollout", "Explain case 4 in German in three sentences"]],
+    ["done", ["One case rebuilt in the lab", "Post-incident review written", "I can name the four patterns"]],
+    ["sum", ["Rebuild boot media after Secure Boot and ADK changes", "Change winpe.wim, never boot.<package_id>.wim", "New model = WinPE test first", "Classic Autopilot registration beats device preparation"]]
+  ], quiz: [
+    ["New laptops reject the PXE boot image with a Secure Boot error. Likely cause:", ["The boot image was built from an old ADK and its boot manager is no longer trusted", "The DHCP lease time", "A missing printer driver", "The user's password expired"], 0],
+    ["In WinPE, ipconfig shows no IP address. First fix:", ["Add the network driver to the boot image", "Add a video driver to the OS image", "Reinstall Office", "Change the wallpaper"], 0],
+    ["Where should you add a cumulative update for a ConfigMgr boot image?", ["winpe.wim from the ADK, then reload the boot image", "Directly into boot.<package_id>.wim", "Into the USMT store", "Into the task sequence variables"], 0],
+    ["Why did refurbished laptops keep the classic ESP?", ["They were still registered for classic Autopilot, which takes precedence", "Device preparation needs Windows 10", "The ESP cannot be turned off", "Their batteries were old"], 0]
+  ]},
+
+  { id: "imgestate", title: "Deployment estate design: running OSD, Autopilot and the old tools side by side", level: "Senior", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "A real company never has one deployment method. It has new laptops from the shop, desktops in a factory without internet, a few VMs, and an old WDS server nobody dares to switch off. The senior job is to decide which method serves which device, which tools to retire and by when, and how to keep boot media trusted while the platform changes under you."],
+    ["parts", [["Autopilot (classic or device preparation)", "Cloud provisioning on top of the OEM image. Target for new and reset devices with internet"],
+      ["ConfigMgr OSD", "Fully supported for on-premises estates: bare metal, refresh, offline sites, special images"],
+      ["MDT", "Retired. Microsoft announced immediate retirement: no updates, fixes or support, and ConfigMgr no longer supports MDT integration from the first release after 10 October 2025"],
+      ["WDS", "Partly deprecated: boot.wim from Windows 11 media is blocked, hands-free deployment is off by default since April 2026, and the whole role is deprecated beginning with the Windows Server release after Windows Server 2025"]]],
+    ["part", "2", "Go deeper"],
+    ["h", "Which device gets which method"],
+    ["steps", ["New device, internet, Entra join only, Windows 11: Autopilot device preparation",
+      "New device that needs hybrid join, pre-provisioning or Autopilot Reset: classic Autopilot",
+      "Bare metal or refresh in a site with ConfigMgr, or a device that must get a custom image (labs, production lines): ConfigMgr OSD",
+      "Existing Windows 10 device with good hardware: in-place upgrade by feature update policy or task sequence (keeps apps and data)",
+      "Anything still built by MDT or WDS: migration project with a date"]],
+    ["h", "Leaving MDT behind safely"],
+    ["p", "Microsoft's guidance for ConfigMgr sites is clear: remove all MDT steps from task sequences first, then remove the MDT integration, otherwise task sequences can become corrupt or fail to save. There is no in-place upgrade from MDT to another tool. Rebuild the logic: most MDT 'Gather' and rules work can be replaced by ConfigMgr task sequence variables, collection variables and small PowerShell steps."],
+    ["warn", "MDT was never supported with Windows 11 and supports only the ADK for Windows 10, version 2004. Running Windows 11 deployments through MDT today means an unsupported tool on an old ADK with old boot files. That is a security risk, not only a support risk."],
+    ["h", "Boot media trust after the 2026 Secure Boot change"],
+    ["p", "The Microsoft Secure Boot certificates from 2011 expired in 2026 (KEK CA 2011 and UEFI CA 2011 in June, Windows Production PCA 2011 in October). New 2023 certificates replace them, delivered through Windows updates and OEM firmware. Devices that never got the new certificates still boot, but no longer receive new boot-level security fixes. For imaging this means: every boot image, ISO, USB stick and PXE source must be rebuilt from a current ADK, and during the transition you may need two boot images, one for devices that already have the revocations and one for those that do not."],
+    ["cmd", "[System.Text.Encoding]::ASCII.GetString((Get-SecureBootUEFI db).bytes) -match 'Windows UEFI CA 2023'", "Returns True when the device's Secure Boot DB already trusts the 2023 Windows CA (command from Microsoft Learn)"],
+    ["cmd", "Get-ItemProperty HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecureBoot\\Servicing | Select-Object UEFICA2023Status", "Shows the certificate update state; Microsoft's guidance says it should read Updated"],
+    ["cmd", "Get-WinEvent -FilterHashtable @{LogName='System'; Id=1801,1795} -MaxEvents 5", "Event IDs that Microsoft lists as signs the certificate update has not been applied yet"],
+    ["warn", "Revocations are irreversible while Secure Boot stays on. Never apply them fleet-wide before every boot medium you own is rebuilt, and pilot on each hardware model with BitLocker recovery keys already escrowed."],
+    ["h", "Decision record for the estate"],
+    ["parts", [["Context", "1,200 PCs: 900 office laptops, 250 factory desktops on an isolated network, 50 lab PCs; one MDT server, one WDS server, ConfigMgr current branch"],
+      ["Decision", "Office laptops: Autopilot device preparation from the next hardware refresh. Factory and lab: ConfigMgr OSD. MDT and WDS switched off within 6 months"],
+      ["Why", "MDT retired, WDS deprecated, Autopilot removes imaging for 75 percent of devices, one on-premises tool instead of three"],
+      ["Risks", "Factory boot media and Secure Boot revocations; mitigation: rebuild media first, model-by-model pilot"],
+      ["Exit criteria", "No task sequence with MDT steps, WDS role removed, every boot medium built from the current ADK"]]],
+    ["tip", "Interview answer: 'I would map every device type to one method, retire MDT and WDS with a date, keep ConfigMgr OSD only where we really need on-premises imaging, and treat boot media as security assets that get rebuilt after each Secure Boot or ADK change.'"],
+    ["part", "3", "Practice"],
+    ["steps", ["List every deployment method in your lab or last job and map each device type to one method", "On a Secure Boot VM, run the three checks above and write down the results",
+      "Write a one-page retirement plan for MDT or WDS with dates, owners and exit criteria", "Present your decision record to a friend in five minutes, then answer two 'why not' questions"]],
+    ["done", ["Every device type has one method", "Secure Boot checks run and noted", "Retirement plan written with exit criteria"]],
+    ["sum", ["Autopilot for new devices, ConfigMgr OSD where on-premises is needed", "MDT retired, WDS deprecated: plan the exit", "Rebuild every boot medium after Secure Boot and ADK changes", "Write the decision down with risks and exit criteria"]]
+  ], quiz: [
+    ["What is the support status of MDT?", ["Retired: no updates, fixes or support", "Fully supported for Windows 11", "Replaced by WDS", "Part of Intune Plan 2"], 0],
+    ["Before removing MDT integration from ConfigMgr, you should...", ["Remove all MDT steps from task sequences", "Delete all boot images", "Turn off Secure Boot", "Uninstall the ADK"], 0],
+    ["Which statement about WDS is correct?", ["boot.wim from Windows 11 media cannot be used to deploy Windows 11 with WDS", "WDS is the recommended tool for Windows 11", "WDS replaced Autopilot in 2026", "WDS needs Intune"], 0],
+    ["Why rebuild boot media after the 2026 Secure Boot certificate change?", ["Old boot managers may no longer be trusted on updated devices", "To change the desktop wallpaper", "Because USB sticks expire", "To save licence costs"], 0]
+  ]},
+
+  { id: "imgmigrate", title: "Windows 11 migration at scale: waves, data and the last five percent", level: "Senior", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Upgrading 50 PCs is a task. Upgrading 5,000 is a programme: you need data on which devices can upgrade, waves that grow as confidence grows, a plan for the devices that cannot upgrade, and numbers that tell management where you stand. Windows 10 support ended on 14 October 2025, so every Windows 10 device left today is either covered by paid Extended Security Updates (ESU) or an open risk."],
+    ["part", "2", "Go deeper"],
+    ["h", "Step 1: get the data"],
+    ["parts", [["Windows feature update device readiness report", "Intune: Reports > Windows updates > Reports tab. Per device: Low risk, Medium risk, High risk, Replace device, Upgraded or Unknown, with system requirement, app and driver issues"],
+      ["Windows feature update compatibility risks report", "The same data per app or driver: which asset blocks how many devices, and what to do"],
+      ["Update readiness checker (Windows Autopatch)", "Checks hardware compatibility, safeguard holds, device activity and scan source before a feature update is offered"],
+      ["Prerequisite", "Devices must be Intune managed or co-managed (or ConfigMgr with tenant attach) and send Windows diagnostic data. Data can take up to about 52 hours to appear"]]],
+    ["warn", "'Unknown' is not 'fine'. A device with no diagnostic data has no readiness status. Fix diagnostic data first, otherwise your biggest risk group is invisible."],
+    ["h", "Step 2: plan the waves"],
+    ["steps", ["Wave 0: IT staff and lab devices. Goal: the process works end to end",
+      "Wave 1 (pilot, about 5 percent): one device of every model and every department, chosen from the readiness report, not from volunteers only",
+      "Wave 2 (early adopters, about 20 percent): only after wave 1 has a success rate you agreed on and no open blocking ticket",
+      "Wave 3 and later (broad): the rest, in groups the service desk can handle per day",
+      "Last group: High risk and Replace device. These get a decision, not an upgrade attempt"]],
+    ["h", "Step 3: deal with the last five percent"],
+    ["parts", [["Replace device", "Hardware that does not meet Windows 11 requirements (TPM 2.0, Secure Boot capable UEFI, supported CPU). Bring the refresh forward, or move the user to a Cloud PC"],
+      ["High risk", "Blocking app or driver. Update or replace the app, test, then put the device in a later wave"],
+      ["Must stay on Windows 10 for now", "Commercial ESU: about 61 US dollars per device for Year One (started November 2025), price doubles each year, maximum three years, Year Two runs from November 2026, and you cannot skip a year. Needs Windows 10 22H2. Free for Windows 10 in Windows 365, Azure Virtual Desktop and Azure VMs"],
+      ["LTSC devices", "Windows 10 LTSB/LTSC have their own lifecycles and are not covered by Windows 10 ESU. Check each LTSC edition's date on Microsoft Lifecycle"]]],
+    ["p", "Prices come from Microsoft Learn's ESU page and are list prices in US dollars; your volume licensing price in euros can differ. Check with your licensing partner before you put a number in a budget."],
+    ["h", "Step 4: measure"],
+    ["parts", [["Success rate per wave", "Upgraded devices divided by targeted devices. Agree the threshold (for example 98 percent) before the wave starts"],
+      ["Rollback rate", "Devices that rolled back. Each rollback gets a Panther log review"],
+      ["Tickets per 100 upgrades", "Tells you if the service desk can take a bigger wave"],
+      ["Windows 10 left", "Devices still on Windows 10, split into: in a wave, replace, ESU, unknown"]]],
+    ["cmd", "Get-ComputerInfo | Select-Object OsName, OsVersion, OsBuildNumber", "Quick check on one device after an upgrade"],
+    ["cmd", "Get-Content C:\\$WINDOWS.~BT\\Sources\\Panther\\setupact.log -Tail 40", "During or after a failed upgrade: the last lines of the setup log show why it stopped"],
+    ["tip", "Talk to management in three numbers: percent on Windows 11, devices that need a decision (replace or ESU), and the date the last wave ends. Detail belongs in the appendix."],
+    ["part", "3", "Practice"],
+    ["steps", ["In a trial tenant, generate the device readiness report for the newest Windows 11 version and note the status of each test device",
+      "Write a wave plan for 1,000 devices with five waves, sizes, entry criteria and exit criteria",
+      "Calculate the ESU cost for 80 devices that stay on Windows 10 for two more years, using the Learn list price, and write down the date you checked",
+      "Build a one-slide status: percent upgraded, decisions needed, end date"]],
+    ["done", ["Readiness report generated and read", "Wave plan with entry and exit criteria", "ESU calculation with source and date", "One-slide status for management"]],
+    ["sum", ["Data first: readiness and compatibility reports, fix 'Unknown'", "Waves grow only when the numbers say so", "Replace, fix or ESU: every last device gets a decision", "Report three numbers to management"]]
+  ], quiz: [
+    ["A device shows 'Unknown' in the readiness report. What do you do first?", ["Make sure it sends Windows diagnostic data and is managed correctly", "Upgrade it immediately", "Treat it as Low risk", "Delete it from Intune"], 0],
+    ["Which devices belong in the pilot wave?", ["One device of every model and department, chosen from the readiness data", "Only IT staff", "Only the CEO's devices", "Random devices"], 0],
+    ["Commercial Windows 10 ESU pricing according to Microsoft Learn:", ["About 61 USD per device for Year One, doubling each year, maximum three years", "Free for all devices forever", "One fixed price for five years", "Only available for Windows 7"], 0],
+    ["Where do you look when an upgrade rolls back?", ["The Panther setup logs such as setupact.log", "The printer queue", "The DHCP scope", "The Teams cache"], 0]
+  ]}
+
+  ];
+  later.forEach((m) => { if (!c.modules.some((x) => x.id === m.id)) c.modules.push(m); });
 })();
