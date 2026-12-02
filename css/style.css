@@ -965,3 +965,8 @@ a.card:active, button.card:active { transform: scale(.985); }
   .dgrid { grid-template-columns: 1fr; } .dtop { top: calc(var(--top) + 4px); }
 }
 .dback svg { transform: rotate(180deg); }
+/* Resources: course page list and "Learn more" blocks in lessons */
+.cres { padding: 0; margin: 0 0 16px; } .cres summary { cursor: pointer; padding: 16px 22px; font-weight: 600; display: flex; gap: 10px; align-items: center; }
+.cres summary svg, .reslinks .note-h svg { width: 18px; height: 18px; } .cres .links { padding: 0 22px 16px 42px; margin: 0; }
+.reslinks { margin: 16px 0; padding: 14px 16px; border-radius: var(--r-in); border: 1px solid var(--edge); background: var(--glass); }
+.reslinks .note-h { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; font-weight: 600; } .reslinks .links { margin: 0; }

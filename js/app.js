@@ -187,6 +187,7 @@
         case "eg": return callout("eg", "book", "", lead("In practice:", b[1]));
         case "tip": return callout("tip", "bulb", "", lead("Tip:", b[1]));
         case "warn": return callout("warn", "alert", "", lead("Watch out:", b[1]));
+        case "links": return `<div class="reslinks"><p class="note-h">${ICON("book")} Learn more</p>${links(b[1])}</div>`;
         case "steps": return `<ol class="steps">${b[1].map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
         case "cmd": return `<div class="cmd"><code>${esc(b[1])}</code><button class="copy" data-copy="${esc(b[1])}">Copy</button><p>${esc(b[2])}</p></div>`;
         case "sum": return callout("sum", "list", "", `<p class="note-h">Key takeaways</p><ul>${b[1].map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`);
@@ -980,6 +981,7 @@
       <div class="cprog lg"><i style="width:${pct}%"></i></div>
       <a class="go" href="#/module/${esc(c.id)}/${esc(nm.id)}" style="max-width:420px"><span class="dot">${ICON("play")}</span>${pct ? (pct === 100 ? T("Review the course") : T("Continue") + ": " + esc(nm.title)) : T("Start the course")}<span class="chev">${ICON("chevrons")}</span></a>
       <div class="sec-h"><h2>${T("Modules")}</h2></div>
+      ${c.res ? `<details class="card cres"><summary>${ICON("book")} Resources to learn (${c.res.length})</summary>${links(c.res)}</details>` : ""}
       <ol class="mods">${c.modules.map((m, i) => { const d = S.done[modKey(c.id, m.id)], q = S.quiz[modKey(c.id, m.id)];
         return `<li><a class="card mod ${d ? "done" : ""}" href="#/module/${esc(c.id)}/${esc(m.id)}"><span class="pn">${d ? ICON("check") : i + 1}</span>
           <span class="mt"><strong>${esc(m.title)}</strong><small>${levelPill(modLevel(c, m))}${q != null ? `<span class="qs">Quiz ${q}/${m.quiz.length}</span>` : ""}</small></span></a></li>`; }).join("")}</ol>`;
