@@ -28,11 +28,11 @@ Each run: take the next course below and grow it into a full road: at least 3 Fo
 - [ ] Translate course content into German (data/*-de.js), course by course, so the app can be used fully in German
 
 ## German (priority 2)
-- [ ] A2.2: Lektion 8 to 14 (media, travel, money, services, relationships), grammar progression after A2.1
-- [ ] B1.2: Lektion 8 to 14 (work life, society, environment, culture), grammar progression after B1.1
-- [ ] A1.1: Lektion 1 to 7 (for review and for friends starting from zero)
-- [ ] A1.2: Lektion 8 to 14
-- [ ] B2: job interview, presentations, formal emails and reports
+- [x] A2.2: done 2026-12-02 (data/deutsch-a22.js, 7 units). Next step for this level: more drills per unit
+- [x] B1.2: done 2026-12-02 (data/deutsch-b12.js, 7 units)
+- [x] A1.1: done 2026-12-02 (data/deutsch-a1.js)
+- [x] A1.2: done 2026-12-02 (data/deutsch-a1.js)
+- [x] B2: done 2026-12-02 (data/deutsch-b2.js, 7 job-focused units)
 - [ ] More Deutsch Arcade games: listening quiz with IT phone calls, Präpositionen-Sprint, Adjektivendungen-Duell
 - [x] IT vocabulary pack: done inside Wortschatz (2000 words, data/wortschatz-*.js)
 - [ ] Wortschatz: grow to 3000 words (B1.2 and B2 topics: health system, environment debate, job interview, contracts); append new topics in a new file, never reorder existing words (progress keys use the position)
@@ -65,3 +65,8 @@ Each run: take the next course below and grow it into a full road: at least 3 Fo
 - [x] 2026-11-28: speed pass, journey maps with XP/ranks/streak/badges, Deutsch Arcade (5 games), springs and ripples, EN/DE interface, store-ready manifest, AD incidents and network troubleshooting casebooks
 - [x] 2026-11-27: Career tracks, 16 courses incl. Azure and Linux, Cisco CLI simulator, subnetting trainer
 - [x] 2026-11-27: German A2.1 and B1.1 (14 lessons), KI tutor and German conversation partner
+
+## Done 2026-12-02 outside the daily job
+- All 40 days of the 8-week plan have detailed lessons (data/lessons-w*.js)
+- New courses: macOS support and Jamf (courses-macos.js), Google Workspace administration (courses-gws.js)
+- Ticket trainer priority rule implemented (js/priority.js)
