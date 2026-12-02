@@ -66,7 +66,7 @@ window.COURSES = (window.COURSES || []).concat([
       ["Underpinning contract (UC)", "Contract with a vendor, for example printer service within next business day"],
       ["Response time", "Until someone starts working (first contact)"], ["Resolution time", "Until the service is restored"],
       ["Pause conditions", "On hold / Pending customer usually stops the SLA clock; misuse is noticed in audits"], ["Business hours", "Clock runs only in the support hours of the schedule (for example Mo-Fr 8-18)"]]],
-    ["svg", "ticket", "States of a ticket; Pending pauses the SLA clock"],
+    ["svg", "ticketlife", "States of a ticket; Pending pauses the SLA clock"],
     ["h", "States in detail"],
     ["steps", ["New: logged, not yet taken", "Assigned / In progress: an agent works on it and informs the user", "On hold / Pending: waiting for the user, a vendor, or a change; always with a reason and a follow-up date", "Resolved: fix done, user is asked to confirm", "Closed: after confirmation or automatically after a few days; then it cannot be reopened (a new ticket is linked)"]],
     ["part", "3", "Practice"],

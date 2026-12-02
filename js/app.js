@@ -91,7 +91,7 @@
   }
   function links(res) {
     if (!res || !res.length) return "";
-    return `<ul class="links">${res.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul>`;
+    return `<ul class="links">${res.map(([n, u]) => (u.startsWith("#") ? `<li><a href="${esc(u)}">${esc(n)}</a></li>` : `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`)).join("")}</ul>`;
   }
 
   /* ---------- German speech ---------- */

@@ -123,7 +123,7 @@ window.DESK_APP = function (api) {
         <button class="btn" type="submit">Resolve ticket</button><p class="dmsg muted small" id="drmsg"></p></form>`;
     } else {
       body = `<div class="ddone"><h3>${STATE[x.state]}${x.esc ? " to " + esc(x.esc) : ""}</h3><p><b>${x.pts} points</b> for this ticket.</p>
-        <p class="muted"><b>Priority:</b> ${esc(sc.why)}</p>${sc.res ? `<p class="muted"><b>Model resolution note:</b> ${esc(sc.res)}</p>` : ""}</div>`;
+        <p class="muted"><b>Priority:</b> ${esc(sc.why)}</p>${sc.res ? `<p class="muted"><b>Model note:</b> ${esc(sc.res)}</p>` : ""}</div>`;
     }
     el.innerHTML = `<button class="btn ghost sm dback" data-back>${ICON("chevron")} Queue</button>
       <div class="dd-head">${x.triage || !openT(x) ? prBadge(prioOf(x)) : ""}<b>${x.no}</b><span class="dq-st st-${x.state}">${STATE[x.state]}</span>${s && openT(x) ? `<span class="small ${s.left < 0 ? "breachtxt" : "muted"}">${s.kind} SLA: ${s.paused ? "paused" : s.left < 0 ? "breached" : s.left + " min left"}</span>` : ""}</div>

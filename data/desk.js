@@ -49,7 +49,7 @@ window.DESK = {
         ["Make this the parent incident and escalate to the Network team with the evidence", 10, "Yes. One parent ticket, the others are linked as children.", "esc:Network team"],
         ["Escalate to the Server team", -5, "VPN gateways and firewalls belong to the Network team.", "stay"],
         ["Tell users to come to the office and close the ticket", -10, "The service is still broken. Never close an open outage.", "stay"]] }
-    ], res: "" },
+    ], res: "Model work note: VPN error 809 for several home office users since 07:30; office users fine. Checked: monitoring shows the VPN gateway up, two users confirmed, change CHG last night 22:00 changed firewall rules. Theory: IPsec ports (UDP 500/4500) blocked by the change. Needed: Network team to check the rule on the edge firewall. Linked child tickets will be updated." },
 
   { id: "vpn2", from: "Tim Wagner", dept: "Marketing (home office)", ch: "email", subj: "VPN error", body: "Hello, I cannot connect to the VPN, error 809. Please help.",
     type: "incident", cat: "Network and VPN", imp: 2, urg: 3, kw: ["vpn", "809"], child: "vpn",
@@ -59,7 +59,7 @@ window.DESK = {
         ["Link it as a child of the VPN parent incident and tell Tim the team is working on it", 10, "Right: one place to update, and every linked user is informed at resolution.", "link"],
         ["Troubleshoot Tim's laptop separately", -5, "That wastes time on a known central problem.", "stay"],
         ["Escalate it separately to the Network team", -3, "That creates duplicate work for the Network team. Link it.", "stay"]] }
-    ], res: "" },
+    ], res: "Linked to the VPN parent incident. The user was told the network team is working on it and that they will be informed when it is fixed." },
 
   { id: "vpn3", from: "Sandra Koch", dept: "Legal (home office)", ch: "phone", subj: "VPN 809", body: "VPN is broken, error 809, I need the contract folder for a court deadline today!",
     type: "incident", cat: "Network and VPN", imp: 2, urg: 3, kw: ["vpn", "809", "deadline"], child: "vpn",
@@ -68,7 +68,7 @@ window.DESK = {
       { q: "She has a court deadline. Best handling:", o: [
         ["Link to the VPN parent, and offer a workaround: the contract folder via SharePoint in the browser, or work from the office", 10, "Linking plus a workaround is senior-level thinking.", "link"],
         ["Raise the whole outage to P1 because of her", -3, "Priority follows overall impact and urgency. Help her with a workaround instead.", "stay"]] }
-    ], res: "" },
+    ], res: "Linked to the VPN parent incident. Workaround offered: contract folder via SharePoint in the browser. User informed." },
 
   { id: "monitor", from: "Lukas Schmidt", dept: "Controlling", ch: "portal", subj: "2nd screen", body: "Can I please get a second monitor? I work with large Excel files all day.",
     type: "request", cat: "Request: hardware", imp: 1, urg: 1, kw: ["monitor", "screen", "second"],
@@ -80,7 +80,7 @@ window.DESK = {
       { q: "Approved. Who delivers it?", o: [
         ["Assign the fulfilment task to the Endpoint team (stock and desk setup)", 10, "Correct: the request moves to the team that delivers.", "esc:Endpoint team"],
         ["Security team", -5, "Security does not deliver monitors.", "stay"]] }
-    ], res: "" },
+    ], res: "Model work note: request for a second monitor, approved by the manager (cost centre in the approval). Please deliver one 24-inch monitor and cable to Lukas Schmidt, Controlling, 3rd floor, and set it up." },
 
   { id: "share", from: "Anna Weber", dept: "Purchasing", ch: "portal", subj: "access finance folder", body: "I need write access to the Finance share for the budget planning.",
     type: "request", cat: "Request: access", imp: 1, urg: 2, kw: ["access", "finance", "share", "write", "folder"],
@@ -107,7 +107,7 @@ window.DESK = {
       { q: "Contained. What else?", o: [
         ["Escalate to the Security team (SOC) with the sender, URL, time and actions taken, so they can block it company-wide", 10, "Yes. Others may have received the same mail.", "esc:Security team (SOC)"],
         ["Close the ticket, the password is reset", -5, "The SOC must check sign-in logs and block the campaign.", "stay"]] }
-    ], res: "" },
+    ], res: "Model work note: user entered his Microsoft password on a fake DHL page at 09:12. Contained: password reset, sessions revoked, MFA methods and inbox rules checked (no new rule). Sender, subject and URL attached. Needed: SOC to check sign-in logs and block the campaign for all users." },
 
   { id: "printer", from: "Herr Yilmaz", dept: "Office 2nd floor", ch: "phone", subj: "printer 2OG", body: "The big printer on the 2nd floor shows paper jam, but there is no paper inside. The whole floor cannot print.",
     type: "incident", cat: "Printer", imp: 2, urg: 2, kw: ["printer", "jam", "floor", "2og", "2nd"],
@@ -175,7 +175,7 @@ window.DESK = {
       { q: "Contained.", o: [
         ["Escalate to the Security team (SOC) with times and sign-in log details", 10, "The SOC checks whether the attack succeeded anywhere.", "esc:Security team (SOC)"],
         ["Escalate to the Network team", -5, "This is an identity security incident: SOC.", "stay"]] }
-    ], res: "" },
+    ], res: "Model work note: repeated MFA prompts at 03:00 that the user did not start, all denied. Password reset and sessions revoked. Sign-in log shows failed attempts from an unknown IP. Needed: SOC investigation; consider phishing-resistant MFA for Finance." },
 
   { id: "erp", from: "Dr. Keller (Head of Finance)", dept: "Finance", ch: "phone", subj: "SAP DOWN", body: "Nobody in the company can open SAP. Today is the payroll run!",
     type: "incident", cat: "Software", imp: 3, urg: 3, kw: ["sap", "erp", "down", "payroll", "all"],
@@ -185,7 +185,7 @@ window.DESK = {
         ["Confirm scope quickly (monitoring, two other users), declare a major incident and escalate to the Server team; the major incident manager runs communication", 10, "Right: P1s are coordinated, not fixed silently by 1st level.", "esc:Server team"],
         ["Restart the user's PC", -10, "Everyone is affected: this is not a PC problem.", "stay"],
         ["Wait for more calls", -10, "A P1 needs action now.", "stay"]] }
-    ], res: "" },
+    ], res: "Model work note: major incident. SAP unreachable for all users since 08:40, confirmed by three departments and monitoring. Payroll run due today. Escalated to Server team, major incident manager informed, status updates every 30 minutes." },
 
   { id: "python", from: "Nina Krüger", dept: "Analytics", ch: "chat", subj: "install python pls", body: "Can you give me admin rights so I can install Python? It is for my work.",
     type: "request", cat: "Request: software", imp: 1, urg: 1, kw: ["python", "install", "software"],
@@ -228,7 +228,7 @@ window.DESK = {
       { q: "The access point in room B is offline (no power on the PoE port).", o: [
         ["Escalate to the Network team with AP name, switch port and what you checked", 10, "Switch ports and PoE belong to the Network team.", "esc:Network team"],
         ["Escalate to the Server team", -5, "Wrong team.", "stay"]] }
-    ], res: "" },
+    ], res: "Model work note: access point AP-2OG-RoomB offline, no PoE power on its switch port. Workaround: cable and guest Wi-Fi for the meeting. Needed: Network team to check the port and PoE budget on the floor switch." },
 
   { id: "leaver", from: "HR (Frau Becker)", dept: "HR", ch: "portal", subj: "Austritt Thomas Klein", body: "Thomas Klein leaves the company today at 17:00. Please remove all access.",
     type: "request", cat: "Request: access", imp: 1, urg: 2, kw: ["leaver", "austritt", "access", "disable", "klein"],

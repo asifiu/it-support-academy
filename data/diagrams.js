@@ -236,7 +236,7 @@
     arrow(80, 94, 80, 150) + box(10, 152, 210, 56, "End of life: retire or wipe\nremove company data", "soft"),
     "Device management chain");
 
-  D.ticket = svg(260,
+  D.ticketlife = svg(260,
     box(10, 30, 110, 50, "New\nlogged", "soft") + arrow(120, 55, 138, 55) +
     box(140, 30, 110, 50, "Assigned\nto a group") + arrow(250, 55, 268, 55) +
     box(270, 30, 110, 50, "In progress\nagent works", "hi") + arrow(380, 55, 398, 55) +

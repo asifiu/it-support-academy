@@ -463,14 +463,14 @@ window.PLAN = [
       lab: ["Answer 15 questions out loud, record yourself, re-do the weakest 5",
             "Explain your lab network on a whiteboard / paper in 3 minutes"],
       check: ["Explain DNS, DHCP and AD in one minute each"],
-      res: [] },
+      res: [["Interview practice in this app", "#/interview"], ["Professor Messer: free A+ and Network+ videos for revision", "https://www.professormesser.com/"]] },
     { title: "Behaviour questions and German interview",
       learn: ["STAR: situation, task, action, result", "German interview basics: Sie-Form, Vorstellung, Stärken, Schwächen, Gehalt",
               "Saying 'my German is A2/B1 and improving' with confidence"],
       lab: ["Write 5 STAR stories from your real jobs (difficult user, outage, learning fast, teamwork, mistake)",
             "Practise the German interview set in the German panel until you can say each answer without reading"],
       check: ["Tell me about yourself (90 seconds, EN and DE)"],
-      res: [] },
+      res: [["Interview practice in this app", "#/interview"], ["German for IT jobs in this app", "#/german"], ["Make it in Germany: working in Germany (official portal)", "https://www.make-it-in-germany.com/en/"]] },
     { title: "ITIL mock exam and certificate decision",
       learn: ["40 questions, 60 minutes, pass mark 26 (65%)",
               "Ask the Agentur für Arbeit / Jobcenter about a Bildungsgutschein for the exam"],
@@ -484,7 +484,7 @@ window.PLAN = [
       lab: ["Apply to 5 jobs this week with the homelab link",
             "Keep doing 1 lab and 15 German minutes a day so the skills stay fresh"],
       check: ["Which 3 ads fit best, and why?"],
-      res: [] }
+      res: [["Jobsuche der Bundesagentur für Arbeit", "https://www.arbeitsagentur.de/jobsuche/"], ["Make it in Germany: job listings and visa information", "https://www.make-it-in-germany.com/en/"]] }
   ],
   quiz: [
     ["STAR stands for...", ["Situation, Task, Action, Result", "Start, Test, Apply, Repeat", "Skill, Time, Ask, Reply", "Story, Talk, Answer, Rate"], 0],
