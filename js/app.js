@@ -533,9 +533,36 @@
     const block = (title, list) => `<section class="card"><h2>${title}</h2>${list.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>`;
     return `<h1>Interview practice</h1><p class="muted">Say your answer out loud first, then open the hint.</p>
       ${block("Technical", INTERVIEW.technical)}${block("Behaviour (use STAR)", INTERVIEW.behaviour)}
-      <section class="card"><h2>German interview phrases</h2><p>Open the German panel: deck 'Vorstellungsgespräch'.</p><button class="btn ghost" data-open-de="interview">Practise in German</button></section>`;
+      ${window.MARKET ? `<section class="card"><h2>Real form questions and case studies</h2><p class="muted">Questions from real application forms, case study prompts, and the skills German ads ask for most.</p><a class="btn" href="#/market">Open: What employers ask for</a></section>` : ""}<section class="card"><h2>German interview phrases</h2><p>Open the German panel: deck 'Vorstellungsgespräch'.</p><button class="btn ghost" data-open-de="interview">Practise in German</button></section>`;
   };
 
+
+  /* ---------- Job market: what real German IT ads ask for (data/market.js) ---------- */
+  views.market = function () {
+    const M = window.MARKET; if (!M) return notFound();
+    const max = Math.max.apply(null, M.demand.map((d) => d[1]));
+    const go = (href, text) => href ? `<a href="${esc(href)}">${esc(text)}</a>` : "";
+    return `<h1 class="page-title">What employers ask for</h1>
+      <p class="muted lead-p">Based on ${esc(M.basis)}. Use it to decide what to learn next, what to prepare for interviews, and how to answer application forms.</p>
+      <section class="card"><h2>Skills in demand</h2><p class="muted small">How many of ${M.ads} ads mention the skill. Click a skill to learn it in this app.</p>
+        <ol class="mkbars">${M.demand.map(([k, n, h]) => `<li><a href="${esc(h)}"><span class="mk-k">${esc(k)}</span><span class="mk-bar"><i style="width:${Math.round(n / max * 100)}%"></i></span><span class="mk-n">${n}</span></a></li>`).join("")}</ol></section>
+      <section class="card"><h2>The gaps candidates have most often</h2><ul class="mkgaps">${M.gaps.map(([k, t, h]) => `<li><b>${esc(k)}</b><span class="muted">${esc(t)}</span>${go(h, "Learn it")}</li>`).join("")}</ul></section>
+      <section class="card"><h2>Why applications get blocked, and what helps</h2>
+        <div class="table"><table><thead><tr><th>Blocker</th><th>Skipped ads</th><th>What it means</th><th>What helps</th></tr></thead><tbody>
+        ${M.blockers.map(([k, n, t, f, h]) => `<tr><th>${esc(k)}</th><td>${n}</td><td>${esc(t)}</td><td>${esc(f)} ${go(h, "Start")}</td></tr>`).join("")}</tbody></table></div></section>
+      <section class="card"><h2>The hiring process</h2><ol class="steps">${M.process.map(([k, t]) => `<li><b>${esc(k)}</b><br><span class="muted">${esc(t)}</span></li>`).join("")}</ol></section>
+      <section class="card"><h2>Prepare your form answers</h2><p class="muted small">Questions real application forms asked. Write your answers once; they stay on this device and you can copy them into the next form.</p>
+        ${M.forms.map(([q, tip], i) => `<label class="field mkform">${esc(q)}<span class="muted small">${esc(tip)}</span><textarea rows="2" data-mknote="mk-f${i}">${esc(S.notes["mk-f" + i] || "")}</textarea></label>`).join("")}</section>
+      <section class="card"><h2>Case study practice</h2><p class="muted small">Prompts like the ones companies send. Answer out loud in 5 minutes: clarify, quick win, diagnose, fix, prevent.</p>
+        <ol class="steps">${M.cases.map(([q, h]) => `<li>${esc(q)} ${go(h, "Prepare")}</li>`).join("")}</ol></section>`;
+  };
+  views.market.after = function () {
+    let t = null;
+    view.querySelectorAll("[data-mknote]").forEach((ta) => ta.addEventListener("input", () => {
+      S.notes[ta.dataset.mknote] = ta.value.slice(0, 2000); clearTimeout(t); t = setTimeout(save, 400);
+    }));
+    MOTION.stagger(view.querySelectorAll(".mkbars li"), 18);
+  };
 
   /* ---------- Deutsch Arcade: quick games that give XP ---------- */
   const GAMES = [

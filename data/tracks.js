@@ -8,7 +8,7 @@
    - Microsoft Deployment Toolkit (MDT) is retired (Microsoft Learn, Jan 2026): use Autopilot or ConfigMgr OSD. */
 /* Subject areas: how courses are grouped on the Learn page. */
 window.AREAS = [
-  { id: "ops", title: "Identity, devices and service desk", courses: ["itsm", "iam", "mdm"] },
+  { id: "ops", title: "Identity, devices and service desk", courses: ["itsm", "iam", "mdm", "workplace"] },
   { id: "m365", title: "Microsoft 365", courses: ["m365", "exchange", "collab", "entra", "intune"] },
   { id: "win", title: "Windows Server and devices", courses: ["ad", "imaging"] },
   { id: "apple", title: "Apple and macOS", courses: ["macos"] },
@@ -21,7 +21,7 @@ window.TRACKS = [
   { id: "support", title: "IT Support", role: "Service desk, 1st and 2nd level support, field support",
     goal: "Solve user problems on Windows, Microsoft 365 and the network, and handle tickets the ITIL way.",
     certs: ["Cisco CCST IT Support", "ITIL 4 / Version 5 Foundation", "Microsoft MD-102 (later)"],
-    courses: ["itsm", "m365", "exchange", "collab", "iam", "entra", "mdm", "intune", "macos", "gws", "imaging", "net", "linux"] },
+    courses: ["itsm", "m365", "exchange", "collab", "iam", "entra", "mdm", "intune", "macos", "gws", "workplace", "imaging", "net", "linux"] },
   { id: "sysadmin", title: "System Administrator", role: "Windows Server, Active Directory, Microsoft 365 and Azure administration",
     goal: "Run the servers, identities and cloud services a company depends on.",
     certs: ["Microsoft AZ-900", "Microsoft MD-102", "Microsoft AZ-104", "Microsoft AB-650 (successor of MS-102)"],
@@ -36,7 +36,7 @@ window.TRACKS = [
 window.JOURNEYS = {
   support: { dest: "IT Support Specialist", stages: [
     { title: "Basecamp", tag: "Where every IT legend starts: with a printer that will not print.", courses: ["net", "m365"] },
-    { title: "The Help Desk Valley", tag: "Tickets, Outlook and the eternal question: did you restart it?", courses: ["itsm", "exchange", "collab", "gws"], check: "ITIL Foundation" },
+    { title: "The Help Desk Valley", tag: "Tickets, Outlook and the eternal question: did you restart it?", courses: ["itsm", "exchange", "collab", "gws", "workplace"], check: "ITIL Foundation" },
     { title: "Identity Ridge", tag: "Passwords, MFA and people who forgot both.", courses: ["iam", "entra", "mdm", "intune"] },
     { title: "The Deployment Pass", tag: "Laptops for everyone, set up while you drink coffee.", courses: ["macos", "imaging", "linux"], check: "Cisco CCST IT Support" } ] },
   sysadmin: { dest: "System Administrator", stages: [

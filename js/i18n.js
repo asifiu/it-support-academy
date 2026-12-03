@@ -7,7 +7,7 @@ window.I18N = (function () {
   const DE = {
     "Today": "Heute", "Learn": "Lernen", "Practice": "Praxis", "Practise": "Üben", "Deutsch": "Deutsch", "Handbook": "Handbuch",
     "Tracks and courses": "Lernpfade und Kurse", "ITIL Foundation": "ITIL Foundation", "German for IT jobs": "Deutsch für IT-Jobs",
-    "Labs and trainers": "Labs und Trainer", "Interview": "Vorstellungsgespräch", "Reference": "Nachschlagen", "Office handbook": "Büro-Handbuch",
+    "Labs and trainers": "Labs und Trainer", "Interview": "Vorstellungsgespräch", "Job market": "Arbeitsmarkt", "Reference": "Nachschlagen", "Office handbook": "Büro-Handbuch",
     "Software guides": "Software-Leitfäden", "8-week quick start": "8-Wochen-Schnellstart", "App": "App", "Progress & sync": "Fortschritt & Sync",
     "Install app": "App installieren", "Install": "Installieren", "Search lessons, guides, fixes...": "Lektionen, Leitfäden, Lösungen suchen...",
     "Next": "Weiter", "Back": "Zurück", "Finish": "Abschließen", "Next module": "Nächstes Modul", "Back to course": "Zurück zum Kurs",

@@ -970,3 +970,12 @@ a.card:active, button.card:active { transform: scale(.985); }
 .cres summary svg, .reslinks .note-h svg { width: 18px; height: 18px; } .cres .links { padding: 0 22px 16px 42px; margin: 0; }
 .reslinks { margin: 16px 0; padding: 14px 16px; border-radius: var(--r-in); border: 1px solid var(--edge); background: var(--glass); }
 .reslinks .note-h { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; font-weight: 600; } .reslinks .links { margin: 0; }
+/* Job market page */
+.mkbars { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.mkbars a { display: grid; grid-template-columns: minmax(150px, 280px) 1fr 34px; gap: 12px; align-items: center; padding: 6px 8px; border-radius: var(--r-sm); color: var(--text); text-decoration: none; }
+.mkbars a:hover { background: var(--glass); } .mk-k { font-size: .93rem; }
+.mk-bar { height: 10px; border-radius: 99px; background: var(--glass-2); overflow: hidden; } .mk-bar i { display: block; height: 100%; background: var(--signal); border-radius: 99px; }
+.mk-n { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); }
+.mkgaps { list-style: none; padding: 0; margin: 0; } .mkgaps li { display: grid; grid-template-columns: 200px 1fr auto; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--edge); align-items: baseline; }
+.mkform span { display: block; margin: 2px 0 4px; } .mkform textarea { width: 100%; }
+@media (max-width: 640px) { .mkbars a { grid-template-columns: 1fr 34px; } .mk-bar { grid-column: 1 / -1; grid-row: 2; } .mkgaps li { grid-template-columns: 1fr; gap: 2px; } }

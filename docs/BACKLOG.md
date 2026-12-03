@@ -71,3 +71,7 @@ Each run: take the next course below and grow it into a full road: at least 3 Fo
 - All 40 days of the 8-week plan have detailed lessons (data/lessons-w*.js)
 - New courses: macOS support and Jamf (courses-macos.js), Google Workspace administration (courses-gws.js)
 - Ticket trainer priority rule implemented (js/priority.js)
+
+## Job market feedback loop (from 2026-12-03)
+- [ ] Monthly: re-count `data/market.js` from the newest analysed job ads (the private job-search repo has the raw data; only aggregated numbers go here, never company names or personal data)
+- [ ] When a new tool shows up as a gap in 3+ ads, add a module for it (candidates now: Slack admin, 1Password, Kandji, VoIP desk phones)
