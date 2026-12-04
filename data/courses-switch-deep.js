@@ -354,3 +354,136 @@
     ["Cisco: Operate and troubleshoot DHCP snooping on Catalyst 9000 switches", "https://www.cisco.com/c/en/us/support/docs/ip/dynamic-host-configuration-protocol-dhcp-dhcpv6/217055-operate-and-troubleshoot-dhcp-snooping.html"]
   ]);
 })();
+
+/* Networking depth road, part 4 (2026-12-04, second run): capstone lab and 10 interview questions for the
+   "Network fundamentals + CCNA switching" backlog item. This completes the item.
+   Facts checked 4 Dec 2026:
+   - developer.cisco.com (CML 2.11 docs): CML-Free has two separate limits since 2.11: 5 running network devices
+     (routers, switches, APs, firewalls) and 5 auxiliary nodes (Linux, desktop, helper nodes). External connector and
+     unmanaged switch nodes do not count. Before 2.11 it was one shared limit of 5 nodes.
+   - netacad.com: Packet Tracer is free with a Networking Academy account and the short "Getting Started" course.
+     Cisco's pages did not show a clear current version number, so the module names none. */
+(function () {
+  const c = (window.COURSES || []).find((x) => x.id === "ccna-switch");
+  if (!c) return;
+  c.hours = 22;
+  c.short = "VLANs, trunks and 802.1Q internals, inter-VLAN routing, Spanning Tree in depth, EtherChannel, port security, campus design and operations, a casebook, a capstone lab and interview practice.";
+
+  const final = [
+
+  { id: "netcapstone", title: "Capstone lab: build the network of 'Druckerei Hansen KG'", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "A fictional print shop with 45 people on two floors: an office upstairs, the print production hall downstairs, IP phones on every desk, a guest Wi-Fi and a server corner. You plan the IP addresses, build the VLANs, trunks, routing between VLANs, Spanning Tree, EtherChannel, port security and management, test it from the clients, then break it on purpose and fix it with show commands. At the end you can explain every topic of the two networking courses with your own lab as the example."],
+    ["svg", "vlan", "Access ports belong to one VLAN; the trunk carries them all with a tag"],
+    ["parts", [["CORE1", "One Layer 3 switch: default gateway for every VLAN (SVIs), DHCP relay, STP root"],
+      ["ACC-OG and ACC-EG", "Two access switches, upstairs (Obergeschoss) and downstairs (Erdgeschoss), each with two uplinks bundled into an EtherChannel"],
+      ["R-EDGE", "One router towards the internet (in the lab just a loopback that stands for the internet)"],
+      ["SRV1", "One server with DHCP and DNS in the server VLAN"]]],
+    ["tip", "Tool: Cisco Packet Tracer is free with a Networking Academy account and fits this lab well. CML-Free also works, but since CML 2.11 it runs at most 5 network devices and 5 auxiliary nodes at the same time (Cisco DevNet docs, checked Dec 2026), so keep the lab to the four network devices above. Lab only: made-up names, no real company data."],
+    ["part", "2", "Go deeper"],
+    ["h", "Stage 1: the IP plan (before you touch a switch)"],
+    ["parts", [["VLAN 10 BUERO", "10.20.10.0/24, gateway .1, about 25 PCs and laptops"],
+      ["VLAN 20 PRODUKTION", "10.20.20.0/24, gateway .1, print machines and their PCs"],
+      ["VLAN 30 VOICE", "10.20.30.0/24, gateway .1, IP phones"],
+      ["VLAN 40 SERVER", "10.20.40.0/27, gateway .1, up to 30 hosts"],
+      ["VLAN 50 GAST", "10.20.50.0/24, guest Wi-Fi, internet only"],
+      ["VLAN 99 MGMT", "10.20.99.0/28, switch management only, 14 usable addresses"],
+      ["VLAN 999", "Unused native VLAN for the trunks, no ports, no SVI"],
+      ["Link CORE1 to R-EDGE", "10.20.0.0/30, two usable addresses"]]],
+    ["steps", ["Check every mask by hand: how many usable hosts has /24, /27, /28 and /30? Write the answers next to the table",
+      "Decide which VLAN is allowed to talk to which. Guest may only reach the internet; production must not reach guest",
+      "Write the port plan: which ports are access ports in which VLAN, which are uplinks, which are shut down"]],
+    ["h", "Stage 2: VLANs, access ports and trunks"],
+    ["cmd", "vlan 10\n name BUERO\nvlan 20\n name PRODUKTION\nvlan 30\n name VOICE\nvlan 50\n name GAST\nvlan 99\n name MGMT\nvlan 999\n name NATIVE-UNUSED\n!\ninterface range Fa0/1 - 20\n switchport mode access\n switchport access vlan 10\n switchport voice vlan 30\n switchport nonegotiate\n spanning-tree portfast\n spanning-tree bpduguard enable\ninterface range Fa0/21 - 22\n shutdown\n switchport access vlan 998", "On ACC-OG. Unused ports are shut and sit in a parking VLAN. On ACC-EG use VLAN 20 for the production ports"],
+    ["cmd", "interface range Gi0/1 - 2\n switchport mode trunk\n switchport trunk native vlan 999\n switchport trunk allowed vlan 10,20,30,50,99,999\n switchport nonegotiate", "The uplinks. Write the allowed list once, completely; later changes only with 'add'"],
+    ["h", "Stage 3: EtherChannel uplinks"],
+    ["cmd", "interface range Gi0/1 - 2\n channel-group 1 mode active\n!\nACC-OG# show etherchannel summary\nGroup  Port-channel  Protocol    Ports\n------+-------------+-----------+---------------------\n1      Po1(SU)         LACP      Gi0/1(P)    Gi0/2(P)", "LACP active on both ends. SU = Layer 2 and in use, P = bundled. Put the trunk settings on interface Po1 so both members always match"],
+    ["h", "Stage 4: routing between VLANs on CORE1"],
+    ["cmd", "ip routing\n!\ninterface vlan 10\n ip address 10.20.10.1 255.255.255.0\n ip helper-address 10.20.40.10\ninterface vlan 20\n ip address 10.20.20.1 255.255.255.0\n ip helper-address 10.20.40.10\n!\nip route 0.0.0.0 0.0.0.0 10.20.0.2", "One SVI per VLAN, DHCP requests relayed to SRV1, a default route to R-EDGE. Without 'ip routing' the SVIs answer pings but nothing is routed"],
+    ["p", "The guest VLAN needs a filter: an access list on interface vlan 50 that denies 10.20.0.0/16 and permits everything else. Test it from a guest PC: ping to the internet loopback works, ping to SRV1 fails."],
+    ["h", "Stage 5: Spanning Tree and management"],
+    ["cmd", "spanning-tree mode rapid-pvst\nspanning-tree vlan 10,20,30,50,99 root primary\n!\nCORE1# show spanning-tree vlan 10 | include root\n  Root ID    Priority    24586\n             This bridge is the root", "CORE1 is root for every VLAN on purpose, so no access switch can become root by accident"],
+    ["steps", ["Give each switch an address in VLAN 99 and a default gateway (10.20.99.1)",
+      "SSH version 2 with a local user, no Telnet on the VTY lines",
+      "NTP, timestamps on log messages and a syslog server (SRV1 in the lab)",
+      "Port security on the production ports: maximum 2 MAC addresses, sticky, violation restrict",
+      "Save the configuration only after every test in stage 6 has passed"]],
+    ["h", "Stage 6: test from the client side"],
+    ["steps", ["Every PC gets an address by DHCP in the right VLAN: ipconfig /all shows address, mask, gateway and DNS",
+      "Ping the own gateway, the gateway of another VLAN, SRV1, then the internet loopback",
+      "tracert from an office PC to the internet: the first hop must be 10.20.10.1",
+      "show mac address-table on ACC-OG: find the PC's MAC in VLAN 10 on the right port",
+      "show interfaces trunk and show etherchannel summary on all three switches: no surprises"]],
+    ["h", "Stage 7: break it, fix it"],
+    ["parts", [["Allowed list overwritten", "On one uplink type 'switchport trunk allowed vlan 30' without 'add'. Office and production on that floor lose DHCP. Find it with show interfaces trunk, fix it"],
+      ["Loop", "Connect two access ports of ACC-EG with a cable. BPDU guard puts one port in err-disabled. Read the log, remove the cable, bring the port back with shutdown and no shutdown"],
+      ["Rogue root", "Give ACC-OG priority 0 for VLAN 10. Watch the root move and traffic take the long way. Undo it and explain how root guard would have stopped it"],
+      ["Missing helper", "Remove ip helper-address from VLAN 20. Production PCs get 169.254.x.x. Explain why DHCP broadcasts do not cross VLANs"],
+      ["EtherChannel mismatch", "Set one member to a different allowed VLAN list. The port is suspended from the bundle. Read show etherchannel summary and fix it on Po1"]]],
+    ["h", "Deliverables"],
+    ["parts", [["IP and VLAN plan", "The table from stage 1 with the host counts you calculated"],
+      ["Network diagram", "Devices, links, port-channels, VLANs per link and the STP root"],
+      ["Configs", "The final running-config of all four devices, without passwords (replace them with ****)"],
+      ["Test protocol", "Every test from stage 6 with the command, the expected result and the real result"],
+      ["Lessons learned", "The five faults: symptom, command that showed it, fix"]]],
+    ["part", "3", "Practice"],
+    ["steps", ["Build the lab in about five sessions of two hours", "Record a 3-minute video: one fault from stage 7, found and fixed with show commands",
+      "Ask the KI tutor to check your IP plan and your port plan like a senior network engineer",
+      "Put it on your CV as 'Campus network lab: VLANs, 802.1Q trunks, inter-VLAN routing, Rapid PVST+, LACP, port security, SSH and syslog'"]],
+    ["done", ["IP plan with host counts calculated", "All VLANs route and the guest VLAN is filtered", "Five faults caused and fixed from show output", "Configs and test protocol saved without passwords"]],
+    ["sum", ["Plan first: VLANs, subnets, ports", "Trunks: nonegotiate, unused native VLAN, full allowed list", "Core switch: SVIs, DHCP relay, default route, STP root", "Test from the client up, break it on purpose, document everything"]]
+  ], quiz: [
+    ["How many usable host addresses does the /28 management subnet have?", ["14", "16", "30", "6"], 0],
+    ["Production PCs get 169.254.x.x after a change on CORE1. Most likely cause?", ["ip helper-address was removed from interface vlan 20", "PortFast is on", "The native VLAN is 999", "SSH is enabled"], 0],
+    ["Why is CORE1 configured as STP root for every VLAN?", ["So no access switch can become root by accident and traffic takes the planned path", "Because the root forwards faster", "To enable DHCP", "Because only the root can have SVIs"], 0],
+    ["Since CML 2.11, what does CML-Free allow (Cisco DevNet docs, Dec 2026)?", ["5 running network devices and, separately, 5 auxiliary nodes", "Unlimited nodes", "One shared limit of 20 nodes", "Only 2 routers"], 0]
+  ]},
+
+  { id: "netinterview", title: "Networking interview: 10 questions with model answers", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Network interviews for support and junior admin jobs check three things: do you understand how a packet really travels, can you troubleshoot step by step instead of guessing, and do you change a production switch carefully. Shape every answer like this: the idea in one sentence, how it works, how you check it, what goes wrong. Use the Druckerei Hansen lab as your example."],
+    ["part", "2", "Go deeper"],
+    ["h", "1. What happens when you type a web address into the browser?"],
+    ["p", "The PC asks its DNS server for the IP address. To reach anything outside its own subnet it sends the packet to the default gateway, so it uses ARP to find the gateway's MAC address. Then TCP builds a connection with the three-way handshake to port 443, TLS sets up encryption, and only then does HTTP ask for the page. Each step can fail on its own, so I test them in that order: IP, gateway, DNS, port."],
+    ["h", "2. How does a switch decide where to send a frame?"],
+    ["p", "It learns the source MAC address of every frame and stores it with the port and VLAN in its MAC address table. For the destination it looks in the table: known MAC, one port; unknown MAC or broadcast, flood to all ports in that VLAN except the one it came from. Entries age out after a few minutes without traffic. I check it with show mac address-table address or interface."],
+    ["h", "3. Explain VLANs and trunks."],
+    ["p", "A VLAN splits one switch into separate broadcast domains, so office and production do not see each other's broadcasts and need a router or Layer 3 switch to talk. An access port belongs to one VLAN. A trunk carries many VLANs between switches and marks each frame with a 4-byte 802.1Q tag; only the native VLAN goes untagged. I set trunks statically, turn off DTP, and use an unused native VLAN."],
+    ["h", "4. A user gets a 169.254.x.x address. What do you do?"],
+    ["p", "169.254 means the PC got no answer from DHCP. I check the link and the switch port first: is it up, in the right VLAN, not err-disabled. Then I check if other users in the same VLAN have the problem: if yes, it is the DHCP relay, the scope or the trunk; if no, it is the port or the PC. Typical causes are a wrong access VLAN, a missing ip helper-address or a full DHCP scope."],
+    ["h", "5. Why do we need Spanning Tree?"],
+    ["p", "Ethernet frames have no time-to-live, so in a loop a broadcast circles forever and multiplies until the network stops: a broadcast storm. Spanning Tree elects a root bridge and blocks redundant links so there is exactly one active path, and opens a blocked link when the active one fails. On user ports I use PortFast with BPDU guard, and I set the root on the core on purpose."],
+    ["h", "6. A switch port is err-disabled. What now?"],
+    ["p", "I do not just bounce it. First show interfaces status err-disabled and the log tell me the reason: BPDU guard, port security, link flap or something else. I remove the cause, for example a small switch the user plugged in, then shutdown and no shutdown on the port. If I re-enable it without fixing the cause, it goes down again or, worse, a loop comes back."],
+    ["h", "7. You need a subnet for 50 hosts. Which mask?"],
+    ["p", "A /26 gives 64 addresses minus network and broadcast, so 62 usable hosts: enough for 50 with some room. A /27 has only 30 usable, too small. In practice I would check growth plans: if the department will double, I take a /25 now instead of renumbering later."],
+    ["h", "8. TCP or UDP: what is the difference?"],
+    ["p", "TCP is connection-based: handshake, sequence numbers, acknowledgements and retransmission, so data arrives complete and in order. UDP just sends: less delay and overhead, no guarantee. Web, mail and file transfer use TCP; DNS queries, voice and video use UDP because a late packet is useless anyway. Firewall rules must name the right protocol, a common reason for 'the port is open but it does not work'."],
+    ["h", "9. After your trunk change two departments are offline. What happened?"],
+    ["p", "Very likely 'switchport trunk allowed vlan' without the word 'add', which replaces the whole list instead of adding to it. show interfaces trunk shows the allowed VLANs at once. The fix is to put the full list back. I prevent it by copying show interfaces trunk into the change record before, using only 'add' or 'remove', and checking again after."],
+    ["h", "10. How do you change a production switch safely?"],
+    ["p", "A change record with the current state, the exact commands, the rollback commands and a test. A maintenance window if users can be affected. For remote work, reload in 10 as a safety net, and I save the config only after I have checked that I still have access and the test passed. Afterwards I note the result and update the documentation."],
+    ["h", "German phrases for the interview"],
+    ["parts", [["Zuerst prüfe ich, ob der Port im richtigen VLAN ist.", "First I check if the port is in the right VLAN."],
+      ["Der Port war wegen BPDU Guard im Status err-disabled.", "The port was err-disabled because of BPDU guard."],
+      ["Ich habe die Änderung mit einem Rückfallplan geplant.", "I planned the change with a rollback plan."],
+      ["Im Labor habe ich ein Firmennetz mit VLANs und Trunks aufgebaut.", "In the lab I built a company network with VLANs and trunks."]]],
+    ["part", "3", "Practice"],
+    ["steps", ["Answer each question out loud in under 2 minutes; record yourself", "Add one example from the Druckerei Hansen lab to every answer", "Draw question 1 on paper from memory: DNS, ARP, TCP, TLS, HTTP", "Ask the KI tutor to interview you with these questions and one follow-up each", "Answer questions 4 and 6 in German"]],
+    ["done", ["I can answer all 10 without reading", "Every answer has a lab example", "I practised two answers in German"]],
+    ["sum", ["Idea, how it works, how to check, what goes wrong", "Troubleshoot in order: link, VLAN, IP, gateway, DNS, port", "Fix the cause before you re-enable a port", "Change record, rollback, test, then save"]]
+  ], quiz: [
+    ["A switch receives a frame for a MAC address that is not in its table. What does it do?", ["Floods it to all ports in that VLAN except the incoming one", "Drops it", "Sends it to the router", "Sends it back to the sender"], 0],
+    ["How many usable hosts does a /26 subnet have?", ["62", "64", "30", "126"], 0],
+    ["Why do DNS queries usually use UDP?", ["One small question and answer, so a handshake would only add delay", "UDP is encrypted", "TCP cannot carry names", "UDP guarantees delivery"], 0],
+    ["'Rückfallplan' in a change request means...", ["Rollback plan", "Maintenance window", "Network diagram", "Change log"], 0]
+  ]}
+
+  ];
+  final.forEach((m) => { if (!c.modules.some((x) => x.id === m.id)) c.modules.push(m); });
+
+  c.res = (c.res || []).concat([
+    ["Cisco DevNet: Cisco Modeling Labs Free (CML 2.11)", "https://developer.cisco.com/docs/modeling-labs/cml-free/"],
+    ["Cisco Networking Academy: Cisco Packet Tracer", "https://www.netacad.com/cisco-packet-tracer"]
+  ]);
+})();

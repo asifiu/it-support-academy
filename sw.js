@@ -1,6 +1,6 @@
 /* Offline support: caches the app files. Bump VERSION after every content change
    so phones pick up the new lessons. */
-const VERSION = "itsa-2026-12-04-1";
+const VERSION = "itsa-2026-12-04-2";
 const FILES = [
   "./", "index.html", "css/style.css", "manifest.webmanifest", "icons/icon-v2.svg", "icons/icon-192-v2.png", "icons/icon-512-v2.png", "icons/icon-maskable-512-v2.png", "icons/apple-touch-icon-v2.png",
   "js/i18n.js", "js/icons.js", "js/motion.js", "js/trainers.js", "js/ki.js", "js/vendor/anthropic-sdk-1.14.0.js", "js/app.js", "js/srs.js", "js/priority.js",
