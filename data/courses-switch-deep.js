@@ -186,3 +186,171 @@
     ["Cisco: Recover errdisable port state on Cisco IOS platforms", "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/69980-errdisable-recovery.html"]
   ]);
 })();
+
+/* Networking depth road, part 3 (2026-12-04): switching casebook (Professional) and 2 Senior modules
+   (campus LAN design; running the switched network). Still open for the backlog item: a capstone lab and 10 interview questions.
+   Facts checked 4 Dec 2026 on cisco.com:
+   - VTP: server is the default mode and version 1 the default version (Catalyst 9300 VLAN configuration guides, IOS XE 17.15 to 17.18).
+   - IOS XE install mode: "install add file ... activate commit" in one command, or add / activate / commit as separate steps;
+     an activated but uncommitted image is rolled back after the next reload or when the rollback timer expires (Catalyst 9300 guides).
+   - DHCP snooping: the switch inserts option 82 by default and leaves giaddr at 0.0.0.0; Cisco IOS relays and servers drop such
+     packets unless told to trust them. Exact behaviour differs by platform and version (Cisco docs plus Cisco Community threads). */
+(function () {
+  const c = (window.COURSES || []).find((x) => x.id === "ccna-switch");
+  if (!c) return;
+  c.short = "VLANs, trunks and 802.1Q internals, inter-VLAN routing, Spanning Tree in depth, EtherChannel, port security, CDP/LLDP, wireless LAN architecture, a switching casebook and senior design and operations.";
+
+  const more = [
+
+  { id: "swcases", title: "Switching casebook: six real LAN incidents", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Switching incidents have a typical shape: many users at once, a vague symptom (\"the network is slow\", \"no internet\"), and a cause that is one line of configuration. Each case shows what people saw, what you check, the real cause, the fix and the lesson. Stop at 'Your move', decide what you would check, then read on."],
+    ["svg", "vlan", "Keep this picture in mind: most cases below break one part of it"],
+    ["part", "2", "Go deeper"],
+    ["h", "Case 1: Monday morning, the whole floor is frozen"],
+    ["p", "Symptom: at 9:05 every PC on the second floor loses network, phones reboot, the switch console is very slow. Your move? Look at the logs and the interface counters. The log is full of lines like the one below: the same MAC address appears on two ports again and again. Broadcast counters on all ports climb by thousands per second. Cause: a trainee connected two wall sockets of the meeting room with one cable to 'test' them. Both ports were access ports with portfast, but without BPDU guard, so Spanning Tree did not stop the loop in time. Fix: pull the cable (find it with the two ports in the MAC flap message), then add BPDU guard to all access ports and storm control as a second safety net."],
+    ["cmd", "%SW_MATM-4-MACFLAP_NOTIF: Host 0050.56a1.2b3c in vlan 20 is flapping between port Gi1/0/14 and port Gi1/0/15", "A MAC address jumping between two ports: classic sign of a loop"],
+    ["cmd", "spanning-tree portfast bpduguard default", "Global command: every portfast port goes err-disabled when it receives a BPDU"],
+    ["cmd", "interface range gi1/0/1-46\n storm-control broadcast level 1.00\n storm-control action trap", "Drops broadcast above 1 percent of bandwidth and sends an SNMP trap"],
+    ["h", "Case 2: one small trunk change, three departments offline"],
+    ["p", "Symptom: after a change 'add VLAN 30 to the uplink of the accounting switch', VLANs 10 and 20 on that switch stop working. Only VLAN 30 works. Your move? Compare show interfaces trunk with the change record. The engineer typed switchport trunk allowed vlan 30. Without the word add, this command replaces the whole allowed list. Fix: switchport trunk allowed vlan 10,20,30, or better switchport trunk allowed vlan add 30. Lesson: copy the current allowed list into the change plan before touching a trunk, and check the 'Vlans allowed and active' column afterwards."],
+    ["cmd", "show interfaces trunk", "Columns: mode, encapsulation, native VLAN, allowed VLANs, and allowed and active VLANs per trunk"],
+    ["h", "Case 3: a lab switch deletes the company's VLANs"],
+    ["p", "Symptom: a used switch from the lab is connected to the core as a temporary extra access switch. Ten minutes later most VLANs disappear from every switch and users lose their networks. Your move? show vtp status on the core: the configuration revision number is suddenly much higher and the VLAN list is short. Cause: the company used VTP in server and client mode. The lab switch had the same VTP domain name from an old test, a higher revision number and a smaller VLAN list. VTP accepted its database as newer and sent it everywhere. Fix: restore the VLANs from the last config backup on the VTP server. Long term: VTP transparent or off on all switches, or VTP version 3 with one primary server. Lesson: on Cisco Catalyst switches VTP server mode is the default, so every switch you connect must be reset (erase the config and delete vlan.dat) before it touches production."],
+    ["cmd", "show vtp status", "Shows VTP version, domain name, mode and configuration revision. A high revision on a new switch is a warning sign"],
+    ["h", "Case 4: after enabling DHCP snooping, nobody gets an IP"],
+    ["p", "Symptom: the security team enabled DHCP snooping on the access switches on Friday evening. On Monday, laptops show 169.254.x.x addresses. Your move? Check the snooping statistics and the uplink. Two causes are common, often together. First, the uplink to the distribution switch was not configured as trusted, so the switch drops every DHCP offer coming from the server. Second, the switch adds option 82 to DHCP requests but leaves the relay address (giaddr) at 0.0.0.0; a Cisco IOS relay or DHCP server further up drops those packets by default. Fix: ip dhcp snooping trust on the uplink; then either trust option 82 on the relay (ip dhcp relay information trust-all) or turn off insertion on the access switch (no ip dhcp snooping information option). Lesson: test a security feature on one switch with one VLAN first, and know which device trusts what."],
+    ["cmd", "show ip dhcp snooping\nshow ip dhcp snooping statistics", "Which VLANs are protected, which ports are trusted, and how many packets were dropped"],
+    ["warn", "Turning off option 82 removes one layer of information that some DHCP designs use. The exact drop behaviour differs between platforms and software versions, so check the debug output on the device that drops the packets before you choose the fix."],
+    ["h", "Case 5: everything works, but slowly, since the new switch arrived"],
+    ["p", "Symptom: after a new access switch was added in the warehouse, file copies between two buildings are slow and the 10 Gbit/s core link shows almost no traffic. Your move? show spanning-tree root on several switches. The root bridge is now the new warehouse switch. Cause: nobody had set a bridge priority. All switches had the default 32768, so the tie was broken by the lowest MAC address, and the new switch won. Traffic now flows through the warehouse over a 1 Gbit/s link and the core link is blocked. Fix: make the core switch root on purpose (priority 4096 or spanning-tree vlan 1-4094 root primary) and the second core switch secondary, and add root guard on ports facing access switches. Lesson: never leave the root election to chance."],
+    ["cmd", "show spanning-tree root", "Root ID, cost and root port per VLAN. All switches should point to the same, planned root"],
+    ["h", "Case 6: the uplink is 'up', but half the traffic disappears"],
+    ["p", "Symptom: a fibre uplink between two switches shows up/up, but users on one side lose the connection for some minutes, then it comes back, and there are short loops. Your move? Check optical levels with show interfaces transceiver detail and look at the counters on both ends. One fibre strand is damaged: switch A can send but no longer receives. Switch A stops receiving BPDUs, thinks the path is free and moves its blocked port to forwarding, which creates a loop. Fix: replace the patch cable or optic. Prevention: UDLD aggressive mode on fibre links and loop guard on blocking ports, so a one-way link is shut down instead of creating a loop. Lesson: 'up/up' only means the light reaches one side; it does not prove the link works in both directions."],
+    ["h", "Patterns across all six"],
+    ["parts", [["Edge protection", "Cases 1 and 5: BPDU guard, storm control and root guard turn a mistake into one err-disabled port instead of an outage"],
+      ["One-line changes", "Cases 2 and 4: the change plan must show the current state, the exact commands and the check afterwards"],
+      ["Hidden defaults", "Cases 3 and 5: VTP server mode and the default bridge priority are traps until you set them on purpose"],
+      ["Physical layer", "Case 6: optics and cables fail in one direction; UDLD and loop guard exist for that"]]],
+    ["part", "3", "Practice"],
+    ["steps", ["In Packet Tracer, build case 1: two switches, connect two access ports with one cable, watch the loop, then add BPDU guard and repeat",
+      "Rebuild case 2 on a trunk and fix it with switchport trunk allowed vlan add",
+      "Write a post-incident review for case 3 (timeline, cause, impact, actions, owner)",
+      "Explain case 5 in German in three sentences: Wurzel-Bridge, Priorität, blockierter Port"]],
+    ["done", ["Case 1 rebuilt and fixed with BPDU guard", "Case 2 rebuilt and fixed", "Post-incident review written", "I can name the four patterns"]],
+    ["sum", ["MAC flapping in the log = look for a loop", "allowed vlan without add replaces the list", "Reset every used switch before it joins production (VTP)", "DHCP snooping: trust the uplink, know option 82", "Set the root bridge on purpose", "UDLD and loop guard on fibre"]]
+  ], quiz: [
+    ["The log shows one MAC address flapping between two ports and broadcasts are very high. Most likely cause?", ["A Layer 2 loop", "A wrong DNS server", "An expired certificate", "A full DHCP scope"], 0],
+    ["A trunk allows VLANs 10,20. You type switchport trunk allowed vlan 30. Result?", ["Only VLAN 30 is allowed now", "VLANs 10, 20 and 30 are allowed", "The command is rejected", "All VLANs are allowed"], 0],
+    ["What is the default VTP mode on a Cisco Catalyst switch?", ["Client", "Server", "Transparent", "Off"], 1],
+    ["After enabling DHCP snooping, clients get no offers. What do you check first?", ["That the uplink towards the DHCP server is trusted", "The users' passwords", "The NTP server", "The printer queue"], 0],
+    ["A new access switch became root bridge. Why?", ["All priorities were default and it had the lowest MAC address", "It had the newest software", "It was switched on last", "It has more ports"], 0],
+    ["Which features protect against a one-way fibre link creating a loop?", ["UDLD and loop guard", "PortFast and DTP", "CDP and LLDP", "VTP pruning"], 0]
+  ]},
+
+  { id: "swdesign", title: "Campus LAN design: layers, the Layer 3 boundary and failure domains", level: "Senior", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "A senior network engineer does not only configure switches; they decide where Layer 2 ends, where routing starts, how big a failure may become, and how the network grows from 200 to 2,000 users without a redesign. The classic answer is a hierarchy: access, distribution, core. The real skill is knowing when to merge layers and where to put the Layer 3 boundary."],
+    ["parts", [["Access", "Where users, phones, printers and access points connect. Port security, PoE, voice VLAN, 802.1X"],
+      ["Distribution", "Aggregates access switches per building or floor. Usually the Layer 3 boundary: SVIs, first hop redundancy, policies"],
+      ["Core", "Fast, simple transport between distribution blocks, data centre and internet edge. No user ports, few features"],
+      ["Collapsed core", "Distribution and core in one pair of switches. Normal for one building and a few hundred users"]]],
+    ["part", "2", "Go deeper"],
+    ["h", "Where should Layer 2 end?"],
+    ["p", "Every VLAN that spans many switches is one big failure domain: a loop or a broadcast storm in it reaches every switch that carries it. Modern designs keep VLANs small and local, and route as early as possible."],
+    ["parts", [["Layer 2 access, Layer 3 at distribution", "Most common. VLANs stay inside one access switch or stack. Trunks up to a distribution pair, which routes. Needs STP and a first hop redundancy protocol (HSRP or VRRP)"],
+      ["Routed access", "The access switch routes itself (OSPF to distribution). No STP between layers, fast convergence, but a VLAN cannot stretch across access switches and the access switches need Layer 3 licences and features"],
+      ["Stretched VLANs everywhere", "One VLAN across the whole campus. Easy at first, painful later: big failure domains and hard troubleshooting. Avoid unless a legacy application forces it"]]],
+    ["h", "Redundancy without loops"],
+    ["p", "Two distribution switches give redundancy, but with classic STP one uplink of every access switch is blocked. Two ways to use both links: make the two distribution switches look like one logical switch (for example StackWise Virtual on Catalyst 9500 or 9400, or a vPC-style feature on other vendors) and connect each access switch with one EtherChannel to both; or route between layers so that ECMP uses both paths."],
+    ["tip", "If you stay with STP and HSRP, align them: the HSRP active gateway for a VLAN must be on the switch that is also the STP root for that VLAN. Otherwise traffic goes up the forwarding link to the wrong switch and crosses the inter-switch link to reach its gateway."],
+    ["cmd", "spanning-tree vlan 10,30 root primary\nspanning-tree vlan 20,40 root secondary\ninterface vlan 10\n standby 10 ip 10.10.10.1\n standby 10 priority 110\n standby 10 preempt", "On DIST1: root and HSRP active for VLANs 10 and 30; DIST2 does the opposite for 20 and 40, so both switches carry traffic"],
+    ["h", "Sizing: what the numbers say"],
+    ["steps", ["Count ports per floor plus 20 to 30 percent growth; access points and cameras need PoE, check the PoE budget per switch",
+      "Oversubscription access to distribution: 20:1 is a common rule of thumb for office users; for many Wi-Fi 6/7 access points use 10 Gbit/s or faster uplinks",
+      "One VLAN per function and floor (users, voice, printers, AP management, cameras), each a /24 or smaller",
+      "Plan management separately: an out-of-band or dedicated management VLAN that users cannot reach",
+      "Write the IP plan before the first switch is configured, with room for one more building"]],
+    ["h", "Decision record for a German Mittelstand company"],
+    ["parts", [["Context", "Machine builder near Hamburg, 600 users, one office building, one production hall, 40 access points, 12 IP cameras, growth to 900 users planned"],
+      ["Decision", "Collapsed core: two Catalyst switches as one logical pair. Access stacks per floor and in the hall, each with one EtherChannel to both core switches. Layer 3 at the core, VLANs local to one access stack"],
+      ["Why", "One building does not need a separate core layer. A logical core pair removes blocked uplinks and makes the gateway redundant without HSRP tuning"],
+      ["Risks", "The pair is a single logical control plane: a software bug can hit both. Mitigation: upgrade with a tested procedure in a maintenance window, keep the previous image ready"],
+      ["Exit criteria", "No VLAN spans more than one access stack (except management), every access stack has two physical uplinks in one EtherChannel, root and gateway are documented"]]],
+    ["tip", "Interview answer: 'I keep Layer 2 small and local, route at distribution or core, use EtherChannel to a logical switch pair so no uplink is blocked, and size uplinks and PoE from real port counts plus growth.'"],
+    ["part", "3", "Practice"],
+    ["steps", ["Draw the network of your last workplace or of a company you know: mark access, distribution, core and where routing starts",
+      "In Packet Tracer, build two distribution switches with HSRP and STP aligned for two VLANs; check with show standby brief and show spanning-tree root",
+      "Write a decision record (context, decision, why, risks, exit criteria) for a school with 300 users in two buildings",
+      "Explain in German in four sentences why a stretched VLAN is risky"]],
+    ["done", ["Network drawn with the Layer 3 boundary marked", "HSRP and STP root aligned in the lab", "Decision record written"]],
+    ["sum", ["Access, distribution, core; collapse when one building is enough", "Small VLANs = small failure domains", "Align STP root and HSRP active, or use a logical switch pair with EtherChannel", "Size from ports, PoE and uplinks plus growth"]]
+  ], quiz: [
+    ["Where is the Layer 3 boundary in the most common campus design?", ["At the distribution layer", "On every PC", "At the internet provider", "Inside the access points"], 0],
+    ["Why are VLANs stretched across the whole campus risky?", ["A loop or broadcast storm reaches every switch that carries the VLAN", "They are slower to type", "They need more IP addresses", "They do not support DHCP"], 0],
+    ["With STP and HSRP on two distribution switches, the HSRP active gateway for a VLAN should be...", ["On the switch that is also the STP root for that VLAN", "On the access switch", "On the switch with the highest MAC", "It does not matter"], 0],
+    ["What is a collapsed core?", ["Distribution and core combined in one switch pair", "A broken core switch", "A core without power", "A VLAN without a gateway"], 0],
+    ["What is a main risk of a logical switch pair such as StackWise Virtual?", ["One control plane: a software problem can affect both switches", "It blocks one uplink", "It needs VTP", "It cannot route"], 0]
+  ]},
+
+  { id: "swops", title: "Running the switched network: standards, changes, upgrades and monitoring", level: "Senior", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Building a network takes weeks; running it takes years. A good network team has a standard configuration for every switch type, writes every change down before typing it, upgrades software on a plan instead of in a panic, and sees problems in monitoring before users call. This module is the 'boring' part that decides if the network is stable."],
+    ["parts", [["Standard", "One golden template per role (access, distribution, core), with the same management, logging and security settings everywhere"],
+      ["Change", "Every change has a plan, a rollback, a test and a time window"],
+      ["Lifecycle", "Software versions and hardware end-of-life dates are tracked and planned"],
+      ["Visibility", "Syslog, SNMPv3 or telemetry, config backup and documentation in one place"]]],
+    ["part", "2", "Go deeper"],
+    ["h", "The golden access switch template"],
+    ["parts", [["Management", "Hostname by site and role, management VLAN only, SSH version 2, no Telnet, AAA with a central server and a local emergency account"],
+      ["Logging and time", "NTP to two servers, timestamps with milliseconds, syslog to a central server"],
+      ["Layer 2 safety", "Unused ports shut down and in a parking VLAN, BPDU guard on access ports, storm control, nonegotiate on trunks, native VLAN not used by users"],
+      ["Spanning Tree", "Same mode everywhere (Rapid PVST+), root and secondary set on the core, never on access"],
+      ["VTP", "Transparent or off, so a switch never overwrites another switch's VLANs"]]],
+    ["cmd", "show archive config differences nvram:startup-config system:running-config", "Shows what changed since the last save, line by line. Useful before and after every change"],
+    ["h", "A change that cannot go wrong (much)"],
+    ["steps", ["Write the current state: copy the relevant show output into the change record",
+      "Write the exact commands, not 'add VLAN 30'",
+      "Write the rollback commands and how long rollback takes",
+      "Use a safety net when working remotely: reload in 10 before risky changes, reload cancel when everything works",
+      "Test with show commands and with one real user device; then copy running-config startup-config",
+      "Close the change with the result and the new state"]],
+    ["warn", "reload in only helps if you have NOT saved the configuration. If you save first and lock yourself out, the reload brings the broken config back. Save only after you have checked that you still have access."],
+    ["h", "Software upgrades on Catalyst 9000 (install mode)"],
+    ["p", "Modern Catalyst switches run Cisco IOS XE and should boot in install mode (boot from flash:packages.conf). The upgrade has three steps: add (copy and unpack), activate (reload into the new image) and commit (make it permanent). If you activate but do not commit, the switch goes back to the old image after the next reload or when the rollback timer runs out. This is your safety net."],
+    ["cmd", "install add file flash:cat9k_iosxe.17.xx.yy.SPA.bin activate commit", "One command for all three steps; the switch reloads. Replace the file name with the release your team approved"],
+    ["cmd", "show install summary", "Shows which image is active, committed or inactive. Run it before and after"],
+    ["cmd", "install remove inactive", "Deletes old package files to free flash space before the next upgrade"],
+    ["tip", "Pick a release on Cisco's recommended or long-lived train, read its release notes and open caveats, upgrade one lab or low-risk switch first, then roll out in waves. Commands and prompts can differ slightly between IOS XE versions: always check the guide for your exact release."],
+    ["h", "Monitoring and documentation"],
+    ["parts", [["Syslog", "Central server with search; alerts for err-disabled, MAC flapping, STP topology changes, power supply and fan failures"],
+      ["SNMPv3 or telemetry", "Interface errors, utilisation, CPU and memory, PoE usage over time. SNMPv1 and v2c send the community in clear text"],
+      ["Config backup", "Every night, automatically, with history and differences (for example Oxidized or RANCID, or the vendor's management platform)"],
+      ["Source of truth", "One place for IP plan, VLANs, racks, cables and devices (for example NetBox). The config should match it, not the other way round"],
+      ["Lifecycle", "A list of every switch with software version and Cisco end-of-sale and end-of-support dates; budget replacements a year ahead"]]],
+    ["h", "German words you will hear in the team"],
+    ["parts", [["Wartungsfenster", "maintenance window"], ["Änderungsantrag", "change request"], ["Rückfallplan", "rollback plan"], ["Netzplan", "network diagram and IP plan"], ["Abkündigung", "end-of-sale / end-of-life announcement"]]],
+    ["part", "3", "Practice"],
+    ["steps", ["Write your own golden template for an access switch (20 to 40 lines) and apply it in Packet Tracer",
+      "Practise reload in 5 and reload cancel on a lab switch; then lock yourself out on purpose and let the reload save you",
+      "Write a change record for 'add VLAN 50 to three access switches' with current state, commands, rollback and test",
+      "Make a lifecycle table for five Cisco switch models you find in job ads: current software train and end-of-support date from cisco.com"]],
+    ["done", ["Golden template written and applied", "reload in safety net tested", "Change record written", "Lifecycle table with sources"]],
+    ["sum", ["One template per role, applied everywhere", "Current state, commands, rollback, test: every change", "Install mode: add, activate, commit; uncommitted = automatic rollback", "Syslog, SNMPv3, nightly backups and one source of truth"]]
+  ], quiz: [
+    ["Why should VTP be transparent or off in the golden template?", ["So a switch can never overwrite other switches' VLANs", "To make the switch faster", "Because VTP needs a licence", "To enable PoE"], 0],
+    ["You use reload in 10 before a risky remote change. When must you NOT save the config?", ["Before you have checked that you still have access", "After the test succeeded", "Never save", "Always save first"], 0],
+    ["On IOS XE in install mode, what happens if you activate a new image but do not commit it?", ["The switch returns to the old image after the next reload or when the rollback timer expires", "The new image stays forever", "The switch deletes all images", "Nothing can be activated without commit"], 0],
+    ["Which SNMP version should you use, and why?", ["SNMPv3, because v1 and v2c send the community in clear text", "SNMPv1, because it is the fastest", "SNMPv2c, because it encrypts everything", "None, SNMP is not used any more"], 0],
+    ["What is a 'source of truth' like NetBox for?", ["One place for IP plan, VLANs, devices and cables that the configs should match", "Storing user passwords", "Running Spanning Tree", "Replacing the switches"], 0]
+  ]}
+
+  ];
+  more.forEach((m) => { if (!c.modules.some((x) => x.id === m.id)) c.modules.push(m); });
+
+  c.res = (c.res || []).concat([
+    ["Cisco: Configuring VTP (Catalyst 9300, IOS XE 17.17)", "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-17/configuration_guide/vlan/b_1717_vlan_9300_cg/configuring_vtp.html"],
+    ["Cisco: Performing device setup configuration, install mode (Catalyst 9300, IOS XE 17.14)", "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-14/configuration_guide/sys_mgmt/b_1714_sys_mgmt_9300_cg/performing_device_setup_configuration.html"],
+    ["Cisco: Operate and troubleshoot DHCP snooping on Catalyst 9000 switches", "https://www.cisco.com/c/en/us/support/docs/ip/dynamic-host-configuration-protocol-dhcp-dhcpv6/217055-operate-and-troubleshoot-dhcp-snooping.html"]
+  ]);
+})();
