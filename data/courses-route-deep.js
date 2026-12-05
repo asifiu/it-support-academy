@@ -2,8 +2,8 @@
    2026-12-05: marks the three original "ccna-route" modules as Foundation and adds 1 Foundation module
    (how a router forwards one packet) and 3 Professional modules (static routing in depth with IP SLA tracking,
    OSPF in depth, first-hop redundancy in depth).
-   Still open for this item: routing casebook, 2 Senior modules, capstone lab and 10 interview questions for
-   ccna-route; then the same road for ccna-services, ccna-security and ccna-auto.
+   Part 2 (casebook and 2 Senior modules) is further down in this file. Still open: capstone lab and 10 interview
+   questions for ccna-route; then the same road for ccna-services, ccna-security and ccna-auto.
    Facts checked 5 Dec 2026 on cisco.com:
    - OSPF: "auto-cost reference-bandwidth" default 100 Mbps (IOS XE 17.x IP Routing guide). An older IOS XE
      document writes the default as 10^8 (bits per second), which is the same value. Default hello 10 s and dead
@@ -213,5 +213,171 @@
     ["Cisco: IP Routing Configuration Guide, IOS XE 17.x (OSPF)", "https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-routing/b-ip-routing/m_iro-cfg-0.html"],
     ["Cisco: Static Route Object Tracking (Catalyst 9000)", "https://www.cisco.com/c/en/us/td/docs/switches/lan/c9000/lyr3-fwd/enhanced-object-tracking/enhanced-object-tracking-configuration-guide/static-route-object-tracking.html"],
     ["Cisco: Troubleshoot HSRP common issues", "https://www.cisco.com/c/en/us/support/docs/ip/hot-standby-router-protocol-hsrp/10583-62.html"]
+  ]);
+})();
+
+/* Routing depth road, part 2 (2026-12-05, second run): routing casebook (Professional) and 2 Senior modules
+   (routing and internet edge design; running the routed network). The older "casebook" (general network) and
+   "design" (campus design, from courses-senior.js) modules stay untouched.
+   Facts checked 5 Dec 2026 on cisco.com:
+   - Redistribution into OSPF: default metric 20, or 1 for routes from BGP; default metric type E2
+     (IOS XE 17.13 Catalyst 9200 IP routing command reference). The "subnets" keyword: the 17.13 reference says
+     subnet routes are redistributed whether or not the keyword is set, older IOS documents say only classful
+     networks are redistributed without it. The content says that it depends on the release.
+   - BGP: keepalive 60 s, hold time 180 s (IOS BGP command reference); distance eBGP 20, iBGP 200, local 200 on
+     IOS XE (NX-OS documents list 220 for local, not used in the content).
+   - "log-adjacency-changes" is on by default for OSPF and shows only up/down events unless "detail" is added
+     (IOS OSPF command reference, Catalyst 9300/9600 OSPF guides). */
+(function () {
+  const c = (window.COURSES || []).find((x) => x.id === "ccna-route");
+  if (!c) return;
+
+  const add = [
+
+  { id: "rtcases", title: "Routing casebook: six real routing incidents", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Routing incidents look different from switching incidents. Usually only some destinations fail, often only in one direction, and the routers look healthy at first sight. Each case shows what people saw, what you check, the real cause, the fix and the lesson. Stop at 'Your move', decide what you would check, then read on."],
+    ["p", "Three commands solve most of these cases: show ip route <address> (which route really wins), show ip ospf neighbor (are the neighbours FULL) and traceroute (where does the path end or turn around). Keep them in mind while you read."],
+    ["part", "2", "Go deeper"],
+    ["h", "Case 1: the new link is up, but OSPF never becomes FULL"],
+    ["p", "Symptom: a new fibre link to the second building is up/up, ping between the two routers works, but the branch networks do not appear in the routing table. Your move? show ip ospf neighbor on both ends. The neighbour hangs in EXSTART or EXCHANGE and starts again every few minutes. Cause: an MTU mismatch. One side was configured with jumbo frames (MTU 9000), the other side has 1500. Hellos are small and pass, but the database description packets carry the interface MTU, and the side with the smaller MTU refuses them. Fix: set the same IP MTU on both ends. ip ospf mtu-ignore also makes the neighbour come up, but it hides the problem: large packets will still be dropped later. Lesson: EXSTART/EXCHANGE that never ends is almost always MTU."],
+    ["cmd", "R2# show ip ospf neighbor\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n10.255.0.1        1   EXSTART/DR      00:00:36    10.0.12.1       GigabitEthernet0/1", "Stuck in EXSTART: compare show interfaces Gi0/1 | include MTU on both routers"],
+    ["h", "Case 2: a new standard template, and one site disappears"],
+    ["p", "Symptom: after the team rolled out a new 'secure router template' to a branch router, the branch can no longer reach headquarters. The WAN link is up. Your move? show ip ospf interface brief shows the WAN interface, but with zero neighbours, and show ip protocols lists it under 'Passive Interface(s)'. Cause: the template contains passive-interface default, which is good practice (no hellos towards user VLANs), but nobody added no passive-interface for the WAN uplink. A passive interface still advertises its network, but sends no hellos, so no neighbour forms. Fix: no passive-interface GigabitEthernet0/1 under router ospf. Lesson: every template change needs a check of neighbours before and after, written into the change plan."],
+    ["cmd", "router ospf 1\n passive-interface default\n no passive-interface GigabitEthernet0/1", "Passive everywhere, except the links where a neighbour must form"],
+    ["h", "Case 3: ping works, but the web application hangs"],
+    ["p", "Symptom: after a second firewall was added for a new internet line, users in VLAN 30 can ping the ERP server in the data centre, but web sessions break after a few seconds or never load. Your move? Trace the path in both directions: traceroute from the client to the server, then from the server back to the client. The way there goes through firewall A, the way back through firewall B. Cause: asymmetric routing. A stateful firewall only allows return traffic for sessions it has seen start. Firewall B sees the server's replies without the first packet of the session and drops them. Ping can work because of how each firewall treats ICMP. Fix: make the routing symmetric (one firewall pair per path, or route VLAN 30 and the data centre through the same firewall). Lesson: with stateful devices in the path, always check the return path, not only the way there."],
+    ["warn", "Do not 'fix' this by turning off state checking on the firewall. That removes protection for everyone and the next audit will find it."],
+    ["h", "Case 4: the backup line exists, but the failover never happens"],
+    ["p", "Symptom: the primary internet provider has an outage for two hours. The office has an LTE backup with a floating static route and IP SLA tracking, but nobody can reach the internet. Your move? show track and show ip sla statistics. The track object is Up the whole time. Cause: the IP SLA probe pinged the provider's own gateway, the first router after the office. That router was fine; the provider's network behind it was broken. So the probe succeeded and the primary default route stayed. Fix: probe one or two targets far away in the internet (for example two public DNS resolvers from different operators), combine them in a track list, and add a /32 static route for each probe target via the primary line, so the probe can never use the backup. Lesson: test what you really need (the internet), not the nearest box."],
+    ["cmd", "ip sla 1\n icmp-echo 9.9.9.9 source-interface GigabitEthernet0/0\n frequency 10\nip sla schedule 1 life forever start-time now\nip sla 2\n icmp-echo 1.1.1.1 source-interface GigabitEthernet0/0\n frequency 10\nip sla schedule 2 life forever start-time now\ntrack 11 ip sla 1 reachability\ntrack 12 ip sla 2 reachability\ntrack 10 list boolean or\n object 11\n object 12\nip route 9.9.9.9 255.255.255.255 203.0.113.1\nip route 1.1.1.1 255.255.255.255 203.0.113.1\nip route 0.0.0.0 0.0.0.0 203.0.113.1 track 10\nip route 0.0.0.0 0.0.0.0 192.0.2.1 250", "Primary default stays while at least one far target answers through the primary line"],
+    ["h", "Case 5: routes flap in the whole area after a new router arrives"],
+    ["p", "Symptom: after a new branch router was installed, routes in several sites appear and disappear every few seconds, and CPU on some routers rises. Your move? Read the logs on the new router's neighbour. There is a duplicate router ID message. Cause: the engineer copied the configuration of an existing branch router as a starting point, including router-id 10.255.0.21. Two routers now flood LSAs with the same router ID, each one sees 'its own' LSA with wrong content and sends a newer copy, and the area never becomes stable. When the two routers are not direct neighbours, the log shows flood war messages instead. Fix: give the new router its own router ID and run clear ip ospf process on it. Lesson: a template has placeholders for every unique value (hostname, router ID, loopback, IP addresses), and a pre-check searches for duplicates."],
+    ["cmd", "%OSPF-4-DUP_RTRID_NBR: OSPF detected duplicate router-id 10.255.0.21 from 10.0.40.2 on interface GigabitEthernet0/1", "Exact text varies by release; the words duplicate router-id are what you search for"],
+    ["h", "Case 6: one branch still reaches the old server"],
+    ["p", "Symptom: the file server 10.20.5.10 moved to the new data centre on the weekend. All sites reach it, except the Hamburg branch, whose users still land on the old, switched-off system or get time-outs. Your move? On the Hamburg router: show ip route 10.20.5.10. The answer is a static route 10.20.5.0/24 to the old data centre, left from a migration two years ago. OSPF only knows 10.20.0.0/16 to the new data centre. Cause: longest prefix match. The /24 is more specific than the /16, so it wins, no matter what the administrative distance is. Administrative distance only decides between routes to exactly the same prefix. Fix: remove the old static route, document it in the change. Lesson: show ip route <address> answers 'which route wins' for one destination, and regular clean-up of old static routes is part of operations."],
+    ["cmd", "Hamburg# show ip route 10.20.5.10\nRouting entry for 10.20.5.0/24\n  Known via \"static\", distance 1, metric 0\n  Routing Descriptor Blocks:\n  * 10.99.0.1\n      Route metric is 0, traffic share count is 1", "The single most useful routing command in an incident"],
+    ["h", "Patterns across all six"],
+    ["parts", [["Neighbour problems", "Cases 1, 2 and 5: no FULL neighbour means no routes. MTU, passive interfaces and duplicate router IDs are the top causes after wrong area or wrong subnet"],
+      ["Path problems", "Cases 3 and 6: the route exists, but it is not the one you think. Check the winning route and the return path"],
+      ["Failover problems", "Case 4: a backup that was never tested is a hope, not a backup"],
+      ["Change discipline", "Cases 2, 5 and 6: templates with placeholders, before/after checks, and removal of old routes"]]],
+    ["part", "3", "Practice"],
+    ["steps", ["In Packet Tracer or CML, build two routers with OSPF, change the IP MTU on one side and watch the neighbour state (case 1)",
+      "Add passive-interface default and find the missing neighbour with show ip protocols (case 2)",
+      "Build case 6: a /16 learned by OSPF and an old static /24, then prove with show ip route <address> which one wins",
+      "Write a short post-incident review for case 4 (timeline, cause, impact, actions, owner)",
+      "Explain case 3 in German in three sentences: asymmetrisches Routing, Rückweg, zustandsbehaftete Firewall"]],
+    ["done", ["Case 1 rebuilt and fixed", "Case 6 proven with show ip route <address>", "Post-incident review written", "I can name the four patterns"]],
+    ["sum", ["EXSTART/EXCHANGE forever = MTU", "Passive interface = no hellos = no neighbour", "Stateful firewall + asymmetric path = broken sessions", "Probe far targets, pin the probe to the primary path", "Duplicate router ID = flapping area", "Longest prefix first, then administrative distance"]]
+  ], quiz: [
+    ["An OSPF neighbour hangs in EXSTART and restarts. Most likely cause?", ["MTU mismatch between the two interfaces", "Wrong DNS server", "Expired licence", "The neighbour has a higher priority"], 0],
+    ["passive-interface is set on the WAN link. What happens?", ["The network is still advertised, but no hellos are sent, so no neighbour forms", "The interface goes down", "OSPF advertises nothing at all", "Only the DR can form neighbours"], 0],
+    ["Ping works, but TCP sessions through two different firewalls break. Why?", ["Asymmetric routing: the return firewall never saw the session start", "The ARP cache is full", "The TTL is too high", "OSPF cost is too low"], 0],
+    ["Why should an IP SLA probe target have a /32 static route via the primary line?", ["So the probe never uses the backup path and gives a false 'up'", "Because IP SLA needs OSPF", "To make the probe faster", "Because tracking only works with /32 routes"], 0],
+    ["A static 10.20.5.0/24 (AD 1) and an OSPF 10.20.0.0/16 (AD 110) exist. Traffic to 10.20.5.10 uses:", ["The static /24, because the longest prefix wins first", "The OSPF /16, because it is newer", "Both equally", "The default route"], 0],
+    ["Two routers flood LSAs with the same router ID. What do you see?", ["Routes flapping and duplicate router-id or flood war messages", "A clean, stable area", "Only a higher OSPF cost", "DHCP failures"], 0]
+  ]},
+
+  { id: "rtdesign", title: "Routing and internet edge design: areas, summaries, redistribution and two providers", level: "Senior", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "A senior engineer decides how routing information flows through the company: which routers know which details, where routes are summarised, where one protocol meets another, and how the company stays online when a provider fails. Good routing design is boring: few special cases, clear boundaries, and every decision written down."],
+    ["parts", [["Scope", "How big the routing domain is and where the boundaries (areas, sites, internet edge) are"], ["Addressing", "A plan that makes summarisation possible: one contiguous block per site"], ["Boundaries", "Few, well-known points where routes are summarised, filtered or redistributed"], ["Edge", "How traffic leaves and comes back from the internet, and what happens when a line fails"]]],
+    ["part", "2", "Go deeper"],
+    ["h", "One OSPF area or several?"],
+    ["p", "A single area 0 is fine for most small and medium companies. Modern routers handle a large single area without trouble. Multiple areas start to pay off when the network has many sites, unstable WAN links (every flap triggers SPF in the whole area) or small branch routers. The real value of areas is not speed, it is containment: changes inside one area are hidden from the others behind a summary."],
+    ["parts", [["Area 0 (backbone)", "Every other area must connect to it. Keep it stable: core and data centre"], ["ABR", "Area border router: the place where you summarise OSPF internal routes between areas (area range)"], ["Stub area", "No external (type 5) routes, the ABR sends a default instead. Good for branches with one exit"], ["Totally stubby", "Cisco extension: also no inter-area routes, only a default. Branch routers carry a tiny table"]]],
+    ["cmd", "router ospf 1\n area 10 range 10.10.0.0 255.255.0.0\n area 10 stub no-summary", "On the ABR: summarise branch area 10 into one /16 and make it totally stubby. Every router in area 10 also needs area 10 stub"],
+    ["h", "Summarisation needs an addressing plan"],
+    ["p", "You can only summarise what is contiguous. If Hamburg uses 10.10.0.0/16 and Berlin 10.20.0.0/16, each site is one route for the rest of the company. If the Hamburg VLANs are spread over 10.10.x, 10.33.x and 172.16.x because they were added 'wherever space was free', summarisation is impossible and every VLAN is a route everywhere. Fixing the address plan later means renumbering, which is expensive. So the address plan is the first design document, before any router is configured."],
+    ["warn", "A summary hides failures too. If one /24 inside the summary fails, other sites still see the /16 and send traffic, which is then dropped at the summarising router (by the automatic Null0 route of the summary). That is the price for stability; make sure monitoring catches the failed subnet."],
+    ["h", "Redistribution: where protocols meet"],
+    ["p", "Redistribution copies routes from one source (static, connected, another protocol, BGP) into OSPF. Each copied route becomes an external route. It is necessary at the internet edge, at a firewall that only speaks static routes, or during a migration. It is also the source of the worst routing loops, when routes go from protocol A into B at one router and back from B into A at another."],
+    ["parts", [["Default metric", "Redistributed routes get metric 20 in OSPF, or 1 when they come from BGP, unless you set one"], ["Default type", "E2: the metric stays the same everywhere in the domain. E1 adds the internal cost, so routers prefer the nearest exit"], ["subnets keyword", "Older IOS redistributes only classful networks without it. The IOS XE 17.13 reference says subnets are included either way. Sources differ by release, so write it anyway: it is harmless and clear"], ["Rule 1", "Redistribute at one point if you can. Two points need tags and filters"], ["Rule 2", "Tag routes when they enter, and deny that tag when routes go the other way"]]],
+    ["cmd", "route-map STATIC-TO-OSPF permit 10\n match ip address prefix-list FIREWALL-NETS\n set tag 100\n set metric-type type-1\n!\nrouter ospf 1\n redistribute static subnets route-map STATIC-TO-OSPF", "Only the listed networks, tagged, as E1. Never redistribute 'everything'"],
+    ["h", "The internet edge: one, two or more providers"],
+    ["parts", [["One line", "Cheapest. Any outage means the office is offline. Fine for very small sites with cloud-only work and mobile hotspots as plan B"],
+      ["Two lines, default routes with tracking", "Primary line plus backup (often LTE or 5G). Outgoing traffic fails over automatically. Incoming services on the primary public IP are down during the outage. No BGP, no own address space needed. A common choice for small and medium offices"],
+      ["Two providers with BGP", "Own public address block and own AS number, announced to both providers. Incoming and outgoing traffic survive an outage. Needs address space, an AS number, BGP skills and contracts with both providers"],
+      ["SD-WAN", "Several lines per site under central policy; chooses the path per application. Usually bought as a managed service or with a vendor platform. Still depends on good addressing and routing behind it"]]],
+    ["h", "BGP at the enterprise edge: the minimum you must know"],
+    ["parts", [["eBGP / iBGP", "eBGP between different AS numbers (you and the provider), distance 20. iBGP inside one AS, distance 200"], ["Timers", "Keepalive 60 s, hold time 180 s by default on Cisco IOS. A dead provider path without interface down can take 3 minutes to detect, so many teams lower the timers or add BFD where the provider supports it"], ["What you receive", "Usually only a default route from each provider. A full internet table is rarely needed in an enterprise"], ["What you send", "Only your own prefix, enforced with an outbound prefix list. Without it, a mistake can announce routes from provider A to provider B, which is a route leak"]]],
+    ["cmd", "ip prefix-list OWN-NETS seq 10 permit 198.51.100.0/24\n!\nrouter bgp 64512\n neighbor 203.0.113.1 remote-as 65001\n address-family ipv4\n  network 198.51.100.0 mask 255.255.255.0\n  neighbor 203.0.113.1 activate\n  neighbor 203.0.113.1 prefix-list OWN-NETS out", "Lab example with private AS numbers and documentation addresses. The network command needs an exact matching route in the table, often a static to Null0"],
+    ["h", "Writing the decision down"],
+    ["steps", ["Context: number of sites, critical applications, outage cost per hour, team skills",
+      "Options: for example single area vs multi-area, tracking vs BGP at the edge",
+      "Decision and reason in two or three sentences",
+      "Consequences: what we accept (for example incoming services down during a line outage), what we must monitor, what must be tested yearly",
+      "Owner and review date"]],
+    ["tip", "In interviews for senior roles, answer design questions with 'it depends on' plus two concrete factors and a recommendation. 'For 12 branches with one exit each, I would use a totally stubby area per region, because...' shows judgement."],
+    ["part", "3", "Practice"],
+    ["steps", ["Draw an address plan for a company with headquarters, a data centre and four branches, one /16 per site, VLANs as /24 inside",
+      "In the lab, put two branches in area 10, summarise with area range on the ABR and compare show ip route on a core router before and after",
+      "Make area 10 totally stubby and count the routes on a branch router",
+      "Redistribute a static route to a firewall network with a route map and a tag, check it as O E1 on another router",
+      "Write a one-page decision record: two lines with tracking or two providers with BGP, for a 60-person engineering office"]],
+    ["done", ["My address plan allows one summary per site", "I can explain stub vs totally stubby", "I redistribute only with a route map", "Decision record written"]],
+    ["sum", ["Areas contain changes; area 0 stays stable", "Summaries need contiguous addresses", "Redistribute at one point, tag and filter", "Tracking for most offices, BGP when incoming services must survive", "Send only your own prefix to providers"]]
+  ], quiz: [
+    ["Where are OSPF internal routes summarised between areas?", ["On the area border router", "On any internal router", "Only on the DR", "On the access switch"], 0],
+    ["What does a totally stubby area receive from its ABR?", ["Only a default route (plus its own area's routes)", "All external routes", "All inter-area routes but no default", "Nothing at all"], 0],
+    ["Routes redistributed from static into OSPF without a metric get which metric by default?", ["20", "1", "110", "0"], 0],
+    ["Why use an outbound prefix list towards each BGP provider?", ["To announce only your own prefix and avoid a route leak", "To speed up the keepalives", "To change the administrative distance", "Because BGP needs it to start"], 0],
+    ["A 60-person office with cloud apps and no public servers. Usual edge design?", ["Primary line and LTE/5G backup with default routes and tracking", "Full internet table with BGP from three providers", "No default route", "OSPF with the provider"], 0]
+  ]},
+
+  { id: "rtops", title: "Running the routed network: monitoring, safe changes and migrations", level: "Senior", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Designing a good routed network takes weeks; running it takes years. Operations means: you see problems before users call, every change can be undone, migrations happen without big-bang weekends, and the routers themselves are protected. This module is the day-to-day craft of a senior network engineer."],
+    ["parts", [["See", "Logs, metrics and path probes, compared with a known baseline"], ["Change", "Small, planned, verified changes with a way back"], ["Migrate", "Move routes step by step, using administrative distance to control the order"], ["Protect", "Authenticated neighbours and a protected control plane"]]],
+    ["part", "2", "Go deeper"],
+    ["h", "Monitoring that catches routing problems"],
+    ["parts", [["Adjacency logs", "OSPF logs neighbour up/down by default. log-adjacency-changes detail also logs every state step, which helps with cases like EXSTART loops"], ["Central syslog", "Send logs with timestamps (NTP!) to a central server and alert on neighbour down, duplicate router ID and track state changes"], ["Baseline numbers", "Number of OSPF neighbours, number of routes, CPU and memory per router. A sudden change in the route count is an early warning"], ["Path probes", "IP SLA probes or a monitoring system that measure loss and delay between sites, so you see a bad WAN line before users do"]]],
+    ["cmd", "router ospf 1\n log-adjacency-changes detail\n!\nservice timestamps log datetime msec localtime show-timezone\nlogging host 10.1.50.20\nlogging trap informational", "Detailed neighbour logs, readable timestamps, sent to the central log server"],
+    ["cmd", "R1# show ip route summary\nIP routing table name is default (0x0)\nRoute Source    Networks    Subnets     Replicates  Overhead    Memory (bytes)\nconnected       0           6           0           576         1824\nstatic          1           2           0           288         912\nospf 1          0           41          0           3936        12464\nTotal           1           49          0           4800        15200", "Shortened example. Keep the normal numbers in the documentation; 41 OSPF subnets today, 12 tomorrow is an incident"],
+    ["h", "Safe changes on routers"],
+    ["steps", ["Pre-check: save the outputs you will compare (show ip ospf neighbor, show ip route summary, show track)",
+      "Safety net for remote work: reload in 15 before the change, so the router reboots to the saved configuration if you lock yourself out. Cancel with reload cancel when everything works",
+      "Apply the exact commands from the change plan, not improvised ones",
+      "Post-check: the same outputs again, plus a test from a user's point of view (traceroute from a client)",
+      "Save the configuration only after the post-check, then update the documentation"]],
+    ["cmd", "R1# reload in 15\nR1# configure terminal\n... change ...\nR1# show ip ospf neighbor\nR1# reload cancel\nR1# copy running-config startup-config", "If the session dies during the change, the router restarts with the old saved configuration after 15 minutes"],
+    ["tip", "IOS XE also has configure replace with the archive feature, which rolls the running configuration back to a saved file without a reboot. Learn it in the lab before you rely on it in production."],
+    ["h", "Migrations with administrative distance"],
+    ["p", "Administrative distance lets you prepare a new routing source while the old one still carries traffic. Example: a company with 30 static routes moves to OSPF. Static routes have distance 1, OSPF 110. You can enable OSPF everywhere, check that all neighbours are FULL and all networks are in the OSPF database, and nothing changes for users, because the statics still win. Then you remove the static routes one site at a time. Each removal makes the OSPF route active for that site; if something is wrong, you put that one static route back."],
+    ["steps", ["Enable OSPF on all routers; the statics still win (distance 1 vs 110)", "Verify: show ip ospf database contains every site network, show ip route <network> longer-prefixes shows the static as active", "Remove the statics for one site, test from users, wait a day", "Repeat site by site", "Last step: remove the old default static routes and let the default come from OSPF"]],
+    ["warn", "This only works if the static and the OSPF route have exactly the same prefix. A static /16 and OSPF /24s are different prefixes: the /24s win at once, because the longest prefix is checked before the distance."],
+    ["h", "Protecting the routing itself"],
+    ["parts", [["Neighbour authentication", "OSPF can authenticate neighbours. MD5 is the classic option; newer IOS XE releases also support HMAC-SHA with key chains. Check your release, and use the strongest option all routers on the link support"], ["Passive by default", "No hellos on user VLANs, so nobody can form a neighbour with a laptop and inject routes"], ["Control plane policing", "Limits how much traffic of each kind reaches the router's CPU. Catalyst 9000 switches have a built-in default policy; on routers you often build one"], ["Management plane", "SSH only, management ACLs, AAA, no telnet. A router that anyone can configure is not a routing problem but a security incident"]]],
+    ["h", "Working with the provider"],
+    ["p", "When the internet or the WAN line fails, you need the facts ready before you call: circuit ID (Leitungs-ID or Vertragsnummer), the time the outage started, what you tested (interface status, ping to the provider gateway, IP SLA state), and the contact from the contract. The faster you give clean facts, the faster the provider's second level takes over."],
+    ["h", "German team words"],
+    ["parts", [["die Nachbarschaft", "OSPF adjacency: \"Die OSPF-Nachbarschaft zu Standort Hamburg ist down.\""], ["die Routing-Tabelle", "\"In der Routing-Tabelle fehlt das Netz 10.20.0.0/16.\""], ["der Leitungsausfall", "\"Wir haben einen Leitungsausfall beim Provider, das Backup über LTE ist aktiv.\""], ["das Wartungsfenster", "\"Die Änderung läuft im Wartungsfenster am Donnerstag ab 20 Uhr.\""], ["der Rückfallplan", "\"Der Rückfallplan: die alte statische Route wieder eintragen.\""], ["die Störungsmeldung", "\"Ich habe eine Störungsmeldung beim Provider aufgemacht, die Ticketnummer schicke ich gleich.\""]]],
+    ["part", "3", "Practice"],
+    ["steps", ["In the lab, enable log-adjacency-changes detail, break an MTU and read the state steps in the log",
+      "Write down show ip route summary for your lab as a baseline, then remove one network and compare",
+      "Do a change with reload in 5, lock yourself out on purpose (shut the interface you use), and watch the router come back",
+      "Migrate a three-router lab from static routes to OSPF with the distance method, one router at a time",
+      "Configure OSPF authentication on one link with the strongest method your image supports and verify the neighbour comes back",
+      "Say in German: what failed, what you tested, what the provider must do (four sentences)"]],
+    ["done", ["My lab has a written routing baseline", "I have used reload in and reload cancel", "I migrated statics to OSPF without an outage", "I can report a line outage to a provider in German"]],
+    ["sum", ["Log neighbour changes centrally with good timestamps", "Know your normal route and neighbour counts", "reload in before risky remote changes", "Migrate by distance, same prefixes only", "Authenticate neighbours, passive by default, protect the CPU"]]
+  ], quiz: [
+    ["What does log-adjacency-changes detail add to the default logging?", ["Every neighbour state step, not only up and down", "Logging of all packets", "BGP route changes", "Nothing, it is the same"], 0],
+    ["Why use reload in 15 before a remote change?", ["The router restarts with the saved configuration if you lose access", "It makes the change faster", "It saves the configuration automatically", "It disables OSPF for 15 minutes"], 0],
+    ["During a static to OSPF migration, why do users notice nothing at first?", ["Static routes (distance 1) still beat OSPF routes (110) for the same prefix", "OSPF needs a reboot to start", "OSPF routes are always ignored at first", "Static routes are deleted automatically"], 0],
+    ["The route count on a core router drops from 41 to 12 overnight. What is this?", ["An incident to investigate: neighbours or areas are missing", "Normal OSPF ageing", "A sign of better summarisation, no action needed", "A licence problem"], 0],
+    ["Which setting stops a laptop on a user VLAN from forming an OSPF neighbour?", ["Passive interface on the user VLAN", "A higher OSPF cost", "HSRP preempt", "A longer dead interval"], 0]
+  ]}
+
+  ];
+  add.forEach((m) => { if (!c.modules.some((x) => x.id === m.id)) c.modules.push(m); });
+  c.hours = 20;
+  const rank = { Foundation: 0, Professional: 1, Senior: 2 };
+  c.modules = c.modules.map((m, i) => [m, i]).sort((a, b) => ((rank[a[0].level] ?? 0) - (rank[b[0].level] ?? 0)) || a[1] - b[1]).map((x) => x[0]);
+
+  c.res = (c.res || []).concat([
+    ["Cisco: IP Routing Commands, IOS XE 17.13 (redistribute, default metric)", "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/software/release/17-13/command_reference/b_1713_9200_cr/ip_routing_commands.html"],
+    ["Cisco: Redistribute connected networks into OSPF with the subnets keyword", "https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/113339-ospf-connected-net.html"]
   ]);
 })();
