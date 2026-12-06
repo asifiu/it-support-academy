@@ -381,3 +381,144 @@
     ["Cisco: Redistribute connected networks into OSPF with the subnets keyword", "https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/113339-ospf-connected-net.html"]
   ]);
 })();
+
+/* Routing depth road, part 3 (2026-12-06): capstone lab "Spedition Krueger GmbH" and 10 routing interview
+   questions for ccna-route. This completes the routing road; ccna-services, ccna-security and ccna-auto are next.
+   Facts checked 6 Dec 2026:
+   - developer.cisco.com (CML 2.11 docs): CML-Free runs at most 5 network devices and, separately, 5 auxiliary
+     nodes (Linux, Desktop, lab helper nodes). Unmanaged switch and external connector nodes do not count.
+   - Cisco IOS XE 17.x IP SLA ICMP echo guide: frequency, threshold and timeout are optional settings; the
+     search did not give a clear default, so the lab sets frequency and timeout explicitly and names no default.
+   - OSPF, HSRP and tracking facts reuse the checks of part 1 and 2 above (HSRP preemption off by default,
+     default priority 100, track objects with "track <n> ip sla <n> reachability"). */
+(function () {
+  const c = (window.COURSES || []).find((x) => x.id === "ccna-route");
+  if (!c) return;
+  c.hours = 24;
+  c.short = "How a router forwards a packet, static routes with tracking, OSPFv2 and HSRP/VRRP in depth, a routing casebook, edge design and operations, a two-site capstone lab and interview practice.";
+
+  const final = [
+
+  { id: "rtcapstone", title: "Capstone lab: route the two sites of 'Spedition Krueger GmbH'", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "A fictional freight company with a head office in Hamburg (two routers, two internet lines) and a branch in Bremen (one router, two WAN links to Hamburg). You build OSPF between the sites, give the office PCs a gateway that survives a router failure (HSRP), make the internet line fail over by itself (IP SLA and a tracked default route), then break it five times and fix it from show output. When you are done, every module of this course has a place in your own lab."],
+    ["parts", [["R-HQ1", "Hamburg router 1: active HSRP gateway for VLAN 10, internet line A, main WAN link to Bremen"],
+      ["R-HQ2", "Hamburg router 2: active HSRP gateway for VLAN 20, internet line B, backup WAN link to Bremen"],
+      ["SW-HQ", "Hamburg switch: VLAN 10 (office) and VLAN 20 (dispatch), one trunk to each router"],
+      ["R-BR", "Bremen router: branch LAN, one link to each Hamburg router"],
+      ["R-ISP", "Stands for the internet provider. Its loopback 203.0.113.1 plays 'the internet' (203.0.113.0/24 is a documentation range, never used on the real internet)"]]],
+    ["tip", "Tool: CML-Free fits exactly: five network devices plus up to five auxiliary nodes for the test PCs (Cisco DevNet docs for CML 2.11, checked Dec 2026). Packet Tracer also works for most of the lab, but not every version supports every command, especially IP SLA and object tracking. Type the command with ? first; if it is missing, do that stage in CML. Lab only: made-up names, no real company data."],
+    ["part", "2", "Go deeper"],
+    ["h", "Stage 1: the address plan"],
+    ["parts", [["VLAN 10 BUERO Hamburg", "10.10.10.0/24, virtual gateway .1 (HSRP group 10), R-HQ1 .2, R-HQ2 .3"],
+      ["VLAN 20 DISPO Hamburg", "10.10.20.0/24, virtual gateway .1 (HSRP group 20), R-HQ1 .2, R-HQ2 .3"],
+      ["LAN Bremen", "10.20.10.0/24, gateway .1 on R-BR"],
+      ["WAN HQ1 to BR", "10.255.0.0/30 (main link)"],
+      ["WAN HQ2 to BR", "10.255.0.4/30 (backup link, higher OSPF cost)"],
+      ["Link HQ1 to HQ2", "10.255.0.8/30 (transit link, so the two Hamburg routers are OSPF neighbours without using a user VLAN)"],
+      ["Line A", "198.51.100.0/30, R-HQ1 .1, R-ISP .2"],
+      ["Line B", "198.51.100.4/30, R-HQ2 .5, R-ISP .6"],
+      ["Router IDs", "R-HQ1 1.1.1.1, R-HQ2 2.2.2.2, R-BR 3.3.3.3, set by hand"]]],
+    ["steps", ["Check every mask by hand: usable hosts in /24 and /30, network and broadcast address of 10.255.0.4/30",
+      "Draw the topology with every link, its subnet and which router is active for which VLAN",
+      "Write down the planned path for three flows: office PC to Bremen, Bremen to the internet, dispatch PC to the internet"]],
+    ["h", "Stage 2: interfaces and router on a stick"],
+    ["cmd", "interface GigabitEthernet0/0\n no shutdown\ninterface GigabitEthernet0/0.10\n encapsulation dot1Q 10\n ip address 10.10.10.2 255.255.255.0\ninterface GigabitEthernet0/0.20\n encapsulation dot1Q 20\n ip address 10.10.20.2 255.255.255.0\n!\ninterface GigabitEthernet0/1\n description WAN zu R-BR (Hauptleitung)\n ip address 10.255.0.1 255.255.255.252\n ip ospf network point-to-point", "On R-HQ1. R-HQ2 is the same with .3 on the subinterfaces. Point-to-point on WAN links: no DR election, faster adjacency"],
+    ["p", "On SW-HQ, the ports to R-HQ1 and R-HQ2 are trunks carrying VLAN 10 and 20; the PC ports are access ports. Test now: each router pings its neighbours on every directly connected subnet. Do not go on before all of them work. Routing never fixes a broken link."],
+    ["h", "Stage 3: OSPF in one area"],
+    ["cmd", "router ospf 1\n router-id 1.1.1.1\n passive-interface default\n no passive-interface GigabitEthernet0/1\n no passive-interface GigabitEthernet0/3\n network 10.0.0.0 0.255.255.255 area 0\n!\nR-HQ1# show ip ospf neighbor\nNeighbor ID     Pri   State           Dead Time   Address         Interface\n3.3.3.3           0   FULL/  -        00:00:36    10.255.0.2      GigabitEthernet0/1\n2.2.2.2           0   FULL/  -        00:00:33    10.255.0.10     GigabitEthernet0/3", "Passive by default, only the WAN and transit links send hellos. One network statement covers all 10.x interfaces; the Line A address 198.51.100.1 is not in it, so OSPF never talks to the provider"],
+    ["cmd", "interface GigabitEthernet0/2\n ip ospf cost 100", "On R-HQ2 and on R-BR, on both ends of the backup link 10.255.0.4/30. Now Bremen to Hamburg prefers the main link; the backup carries traffic only if the main link fails"],
+    ["steps", ["On R-BR: show ip route ospf. Both Hamburg VLANs must point to 10.255.0.1 (main link)",
+      "Shut the main link on R-HQ1. After the dead interval (or at once, if the interface goes down) the routes move to 10.255.0.5",
+      "Bring it back and check that the routes return to the main link"]],
+    ["h", "Stage 4: HSRP for the Hamburg VLANs"],
+    ["cmd", "interface GigabitEthernet0/0.10\n standby version 2\n standby 10 ip 10.10.10.1\n standby 10 priority 110\n standby 10 preempt\ninterface GigabitEthernet0/0.20\n standby version 2\n standby 20 ip 10.10.20.1\n standby 20 preempt\n!\nR-HQ1# show standby brief\n                     P indicates configured to preempt.\n                     |\nInterface   Grp  Pri P State   Active          Standby         Virtual IP\nGi0/0.10    10   110 P Active  local           10.10.10.3      10.10.10.1\nGi0/0.20    20   100 P Standby 10.10.20.3      local           10.10.20.1", "On R-HQ1. On R-HQ2 give group 20 priority 110 and leave group 10 at the default 100. Each router is active for one VLAN: both routers do useful work"],
+    ["warn", "Preemption is off by default. Without 'standby preempt', the router with the higher priority does not take its role back after a reboot, and your planned traffic paths quietly change."],
+    ["h", "Stage 5: internet with automatic failover"],
+    ["cmd", "ip sla 1\n icmp-echo 203.0.113.1 source-interface GigabitEthernet0/2\n frequency 10\n timeout 2000\nip sla schedule 1 life forever start-time now\ntrack 1 ip sla 1 reachability\n!\nip route 203.0.113.1 255.255.255.255 198.51.100.2\nip route 0.0.0.0 0.0.0.0 198.51.100.2 track 1\n!\nrouter ospf 1\n default-information originate metric 10", "On R-HQ1 (Gi0/2 is Line A). The source interface and the /32 host route make the probe always test Line A, even after the default route is gone. Without them, the probe can follow the default learned from R-HQ2, succeed over Line B, and the route flaps"],
+    ["cmd", "ip route 0.0.0.0 0.0.0.0 198.51.100.6\n!\nrouter ospf 1\n default-information originate metric 50", "On R-HQ2 (Line B). Without 'always', a router only originates a default while it has one in its own table. R-BR sees both, prefers metric 10 from R-HQ1, and switches to R-HQ2 when R-HQ1's tracked route disappears"],
+    ["cmd", "interface GigabitEthernet0/0.10\n standby 10 track 1 decrement 20\n!\nR-HQ1# show track 1\nTrack 1\n  IP SLA 1 reachability\n  Reachability is Up\n    1 change, last change 00:12:40\n  Latest operation return code: OK\n  Latest RTT (millisecs) 1\n  Tracked by:\n    Static IP Routing 0\n    HSRP GigabitEthernet0/0.10 10", "When Line A fails, R-HQ1's priority drops from 110 to 90, R-HQ2 (100) takes over the office gateway, and office traffic goes straight to Line B instead of crossing the transit link"],
+    ["p", "Lab shortcut: real companies use NAT so that the provider only sees their public addresses. NAT is part of the network services course. Here R-ISP simply gets static routes back to 10.0.0.0/8: one via 198.51.100.1 and a floating one via 198.51.100.5 with distance 10. Say this openly when you show the lab in an interview."],
+    ["h", "Stage 6: test the paths"],
+    ["steps", ["Office PC: tracert 203.0.113.1. First hop 10.10.10.2 (R-HQ1), then 198.51.100.2",
+      "Dispatch PC: tracert 203.0.113.1. First hop 10.10.20.3 (R-HQ2), then Line B",
+      "Bremen PC: tracert to an office PC and to 203.0.113.1. Both use the main link to R-HQ1",
+      "Start a continuous ping from the office PC to 203.0.113.1, then shut R-ISP's interface towards Line A. Count the lost pings and explain the number (probe frequency, timeout, HSRP timers)",
+      "Reload R-HQ1 during a continuous ping. Watch R-HQ2 take over and R-HQ1 take back group 10 after the reload (preempt)"]],
+    ["h", "Stage 7: break it, fix it"],
+    ["parts", [["MTU mismatch", "Set 'ip mtu 1400' on one end of the main WAN link. The neighbour hangs in EXSTART or EXCHANGE, traffic moves to the backup link. Find it with show ip ospf neighbor and show ip ospf interface, fix the MTU"],
+      ["Forgotten no passive", "Remove 'no passive-interface GigabitEthernet0/3' on R-HQ2. The transit neighbour disappears. Which flows now take a longer path, and why does nothing fail completely?"],
+      ["No preempt", "Remove 'standby 10 preempt' on R-HQ1 and reload it. R-HQ2 stays active for VLAN 10. Show it with show standby brief and explain why users notice nothing until R-HQ2 fails"],
+      ["Flapping default", "Remove the /32 host route for 203.0.113.1 and the source-interface option of the probe, then fail Line A. show track 1 changes up and down every few seconds. Explain the loop: route removed, probe follows the OSPF default via R-HQ2 and Line B, probe succeeds, route back, probe fails again"],
+      ["Duplicate router ID", "Set router-id 1.1.1.1 on R-BR too (a copied config) and clear ip ospf process. Read the log message about the duplicate router ID, see which neighbour fails, give R-BR its own ID back"]]],
+    ["h", "Deliverables"],
+    ["parts", [["Address plan and diagram", "Every subnet, every router ID, HSRP active router per VLAN, primary and backup paths"],
+      ["Configs", "Final running-config of all five devices, passwords replaced with ****"],
+      ["Failover protocol", "For each test in stage 6: what you did, what you expected, what happened, how many pings were lost"],
+      ["Lessons learned", "The five faults: symptom, the command that showed it, the fix, how to prevent it"]]],
+    ["part", "3", "Practice"],
+    ["steps", ["Build the lab in about five sessions of two hours, one stage per session from stage 3 on",
+      "Record a 3-minute video: Line A fails, you show show track, show ip route and show standby brief before and after",
+      "Ask the KI tutor to review your address plan and your failover protocol like a senior network engineer",
+      "Put it on your CV as 'Two-site routing lab: OSPFv2, HSRPv2 with object tracking, IP SLA dual-ISP failover, documented failover tests'"]],
+    ["done", ["OSPF neighbours FULL on all three router links", "HSRP active router per VLAN as planned, preempt tested", "Line A failover works without a flapping default", "Five faults caused and fixed from show output", "Configs and failover protocol saved without passwords"]],
+    ["sum", ["Plan addresses and paths before configuring", "OSPF: passive by default, point-to-point on WAN links, cost steers the path", "HSRP: priority plus preempt, track the uplink", "Tracked default with a host route for the probe target", "Test every failover and write down what you saw"]]
+  ], quiz: [
+    ["Why does the lab add a /32 host route for the probe target 203.0.113.1 via Line A?", ["So the probe always tests Line A, even after the tracked default route is removed", "Because IP SLA cannot use a default route", "To make OSPF advertise the internet", "To speed up HSRP"], 0],
+    ["R-HQ2 has 'default-information originate' without 'always'. When does it advertise a default route?", ["Only while it has a default route in its own routing table", "Always, even without a default", "Only when R-HQ1 is down", "Never, it needs 'always'"], 0],
+    ["After R-HQ1 reloads, R-HQ2 stays active for VLAN 10 although R-HQ1 has priority 110. Most likely cause?", ["Preemption is not configured on R-HQ1", "The virtual IP is wrong", "OSPF is passive on the VLAN", "HSRP version 2 has no priorities"], 0],
+    ["How many network devices can CML-Free run at the same time (CML 2.11, Dec 2026)?", ["5, plus up to 5 auxiliary nodes in a separate pool", "20", "Unlimited", "5 in total, PCs included"], 0]
+  ]},
+
+  { id: "rtinterview", title: "Routing interview: 10 questions with model answers", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Routing questions in support and junior network interviews test whether you can follow one packet through the network, read a routing table, and keep the network running when a link fails. Shape every answer the same way: the idea in one sentence, how it works, how you check it, what goes wrong. Use the Spedition Krueger lab as your example."],
+    ["part", "2", "Go deeper"],
+    ["h", "1. How does a router choose the route for a packet?"],
+    ["p", "It looks for the longest matching prefix first: a /24 beats a /16 beats the default route, whatever the source. Only when two sources offer exactly the same prefix does administrative distance decide, and inside one protocol the lowest metric wins. I check it with show ip route followed by the destination address, which shows the entry that is really used."],
+    ["h", "2. What is administrative distance? Give some values."],
+    ["p", "It is how much the router trusts a source of routes; lower is better. Connected 0, static 1, eBGP 20, OSPF 110, iBGP 200. It matters for floating static routes: a static route with distance 120 stays out of the table while OSPF has the same prefix and comes in when OSPF loses it."],
+    ["h", "3. OSPF neighbours are stuck in EXSTART. What do you check?"],
+    ["p", "EXSTART and EXCHANGE are where the routers swap database descriptions, and the classic cause is an MTU mismatch on the link. I compare show ip ospf interface on both sides and fix the MTU. For neighbours that never get past INIT or never appear, I check hello and dead timers, area, subnet and mask, authentication, and passive interfaces."],
+    ["h", "4. Why does OSPF elect a DR, and why do you use point-to-point on WAN links?"],
+    ["p", "On a shared segment with many routers, the DR collects and shares the database so every router does not need a full adjacency with every other one. On a link with only two routers that brings nothing, so I set the network type to point-to-point: no election, no waiting, faster adjacency. Both ends must use the same type."],
+    ["h", "5. What is a floating static route and what problem does tracking solve?"],
+    ["p", "A static route with a higher distance than the main route, so it is only used when the main route disappears. The weak point: a static route stays in the table as long as its exit interface is up, even if the provider behind it is broken. With IP SLA and object tracking the router pings a target behind the line and removes the route when the pings fail. Important: give the probe a host route through the line it tests, or it will follow the backup and the route flaps."],
+    ["h", "6. How does HSRP work, and what happens after a reboot?"],
+    ["p", "Two routers share a virtual IP and a virtual MAC that the PCs use as their gateway. The active router answers, the standby router listens to hellos and takes over when they stop. Preemption is off by default, so after a reboot the router with the higher priority stays standby unless preempt is configured. I also track the uplink so a router with a dead internet line hands the gateway role over."],
+    ["h", "7. Branch users can reach the internet but not the file server in head office. How do you troubleshoot?"],
+    ["p", "The internet works, so the client, the gateway and the branch router are basically fine. I traceroute from the branch to the server and look where it stops. Then I check the route in both directions: does the branch router have a route to the server subnet, and does the head office have a route back to the branch subnet? Many 'one-way' problems are a missing return route or a firewall that sees only one direction of the traffic."],
+    ["h", "8. A traceroute shows the same two routers again and again. What is it?"],
+    ["p", "A routing loop: router A sends the packet to B, B sends it back to A, until the TTL reaches zero. Typical causes are two static routes pointing at each other, or a static route that disagrees with the dynamic protocol. I look at show ip route for the destination on both routers and fix the one that is wrong."],
+    ["h", "9. How does a branch router learn the default route in an OSPF network?"],
+    ["p", "The edge router has a default route, often static to the provider, and advertises it into OSPF with default-information originate. Without 'always' it advertises the default only while it has one itself, which is what you want with a tracked route: when the line dies the advertisement stops and the other edge router's default takes over. With two edge routers I use different metrics to choose the primary."],
+    ["h", "10. How would you move a network from static routes to OSPF without an outage?"],
+    ["p", "Use administrative distance. Enable OSPF everywhere while the static routes stay: they have distance 1 and still win, so nothing changes for users. Check that all neighbours are FULL and all networks are in the OSPF database. Then remove the static routes site by site, test each time, and keep the removed lines as the rollback. This works only if the static and OSPF prefixes are exactly the same."],
+    ["h", "German phrases for the interview"],
+    ["parts", [["Die OSPF-Nachbarschaft hing im Zustand EXSTART, weil die MTU nicht gepasst hat.", "The OSPF neighbourship was stuck in EXSTART because the MTU did not match."],
+      ["Die Standardroute wird über IP SLA überwacht.", "The default route is monitored with IP SLA."],
+      ["Ich prüfe die Route in beiden Richtungen, also auch den Rückweg.", "I check the route in both directions, including the return path."],
+      ["Im Labor habe ich zwei Standorte mit OSPF und HSRP verbunden.", "In the lab I connected two sites with OSPF and HSRP."]]],
+    ["part", "3", "Practice"],
+    ["steps", ["Answer each question out loud in under 2 minutes; record yourself",
+      "Add one example from the Spedition Krueger lab to every answer",
+      "Draw question 1 on paper: a routing table with a /16, a /24 and a default, and three destination addresses",
+      "Ask the KI tutor to interview you with these questions and one follow-up each",
+      "Answer questions 5 and 7 in German"]],
+    ["done", ["I can answer all 10 without reading", "Every answer has a lab example", "I practised two answers in German"]],
+    ["sum", ["Longest prefix first, then distance, then metric", "Stuck in EXSTART: think MTU", "Track what is behind the line, not only the interface", "HSRP needs preempt to take the role back", "Always check the return path"]]
+  ], quiz: [
+    ["A router has 10.0.0.0/8 via OSPF and 10.1.1.0/24 via a static route. Where does a packet to 10.1.1.20 go?", ["Via the static /24, because the longest prefix wins first", "Via OSPF, because it is dynamic", "It is load-balanced", "Via the default route"], 0],
+    ["Which route source has administrative distance 110 on Cisco routers?", ["OSPF", "eBGP", "Static", "Connected"], 0],
+    ["Branch users reach the internet but not a head office server. A good first idea?", ["Check the route back from head office to the branch subnet", "Replace the branch router", "Restart the user's PC", "Disable OSPF"], 0],
+    ["'die Rückroute' or 'der Rückweg' in a network ticket means...", ["The return path", "The rollback plan", "The default route", "The backup line"], 0]
+  ]}
+
+  ];
+  final.forEach((m) => { if (!c.modules.some((x) => x.id === m.id)) c.modules.push(m); });
+
+  c.res = (c.res || []).concat([
+    ["Cisco DevNet: Cisco Modeling Labs Free (CML 2.11)", "https://developer.cisco.com/docs/modeling-labs/cml-free/"],
+    ["Cisco: Configuring IP SLAs ICMP Echo Operations, IOS XE 17.x", "https://www.cisco.com/c/en/us/td/docs/routers/ios/config/17-x/ip-addressing/b-ip-addressing/m_sla_icmp_echo.html"]
+  ]);
+})();
