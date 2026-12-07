@@ -38,6 +38,9 @@ Each run: take the next course below and grow it into a full road: at least 3 Fo
 - [ ] Wortschatz: grow to 3000 words (B1.2 and B2 topics: health system, environment debate, job interview, contracts); append new topics in a new file, never reorder existing words (progress keys use the position)
 - [x] Listening practice: done 2026-12-07 as "Hören" (data/hoeren.js, js/hoeren.js): 12 IT hotline calls A2 to B2 with questions, transcript and key words. Next: 12 more calls (field visit, phone with HR, on-call night call, vendor support call)
 
+## Reels (animated series, from 2026-12-08)
+- [ ] One new reel per IT-depth run where it fits (data/reels.js, kind "fault" or "cmd", 8 to 12 items, own wording, placed into a lesson or module): next candidates: 10 Active Directory tickets, 12 Linux commands, 10 Intune device problems, 10 printer problems, 12 Cisco show commands, 10 security incidents
+
 ## IT courses (priority 3)
 - [ ] Windows Server: DNS and DHCP in depth, file services (DFS, quotas), print server (Professional)
 - [ ] PowerShell course: from basics to automation with Graph and AD (Foundation to Senior)

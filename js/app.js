@@ -188,6 +188,7 @@
         case "tip": return callout("tip", "bulb", "", lead("Tip:", b[1]));
         case "warn": return callout("warn", "alert", "", lead("Watch out:", b[1]));
         case "links": return `<div class="reslinks"><p class="note-h">${ICON("book")} Learn more</p>${links(b[1])}</div>`;
+        case "reel": return `<div class="reel" data-reel="${esc(b[1])}"></div>`;
         case "steps": return `<ol class="steps">${b[1].map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
         case "cmd": return `<div class="cmd"><code>${esc(b[1])}</code><button class="copy" data-copy="${esc(b[1])}">Copy</button><p>${esc(b[2])}</p></div>`;
         case "sum": return callout("sum", "list", "", `<p class="note-h">Key takeaways</p><ul>${b[1].map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`);
@@ -245,6 +246,7 @@
       next.classList.toggle("finish", i === n - 1);
       if (st.after) st.after(art);
       art.querySelectorAll("svg.diagram").forEach((g) => MOTION.draw(g));
+      if (window.REEL) REEL.enhance(art);
       if (dir) {
         MOTION.step(art, dir);
         const top = host.getBoundingClientRect().top + scrollY - 80;
@@ -536,6 +538,13 @@
       ${window.MARKET ? `<section class="card"><h2>Real form questions and case studies</h2><p class="muted">Questions from real application forms, case study prompts, and the skills German ads ask for most.</p><a class="btn" href="#/market">Open: What employers ask for</a></section>` : ""}<section class="card"><h2>German interview phrases</h2><p>Open the German panel: deck 'Vorstellungsgespräch'.</p><button class="btn ghost" data-open-de="interview">Practise in German</button></section>`;
   };
 
+
+  /* ---------- Reels: animated scenario series (data/reels.js, js/reel.js) ---------- */
+  views.reels = function () {
+    const R = window.REELS || {};
+    return `<p class="kicker"><a href="#/practice">Practice</a></p><h1 class="page-title">Reels</h1><p class="muted lead-p">Short animated series, like a learning video you can pause, step and tap. They also appear inside the matching lessons.</p>
+      ${Object.keys(R).map((id) => `<div class="reel" data-reel="${esc(id)}"></div>`).join("")}`;
+  };
 
   /* ---------- Job market: what real German IT ads ask for (data/market.js) ---------- */
   views.market = function () {
@@ -1052,6 +1061,7 @@
       <div class="sec-h"><h2>${T("Trainers")}</h2></div>
       <div class="cgrid">
         <a class="card ccard" href="#/subnet"><span class="tic">${ICON("grid")}</span><h3>Subnetting trainer</h3><p class="muted small">Random IPv4 questions with instant explanations. Aim for 20 in a row.</p></a>
+        <a class="card ccard" href="#/reels"><span class="tic">${ICON("play")}</span><h3>Reels</h3><p class="muted small">Short animated series: network faults, Windows commands, Microsoft 365 tickets.</p></a>
         <a class="card ccard" href="#/desk"><span class="tic">${ICON("clock")}</span><h3>Service desk simulator</h3><p class="muted small">Run a live shift: queue, SLA clocks, triage, escalation notes, shift report.</p></a>
         <a class="card ccard" href="#/tickets"><span class="tic">${ICON("ticket")}</span><h3>Ticket trainer</h3><p class="muted small">Realistic service desk tickets, some in German.</p></a>
         <a class="card ccard" href="#/labs"><span class="tic">${ICON("lab")}</span><h3>Your home lab</h3><p class="muted small">Build real servers on your own PC with Hyper-V.</p></a>
@@ -1347,10 +1357,11 @@
     const v = views[name] || notFound;
     view.innerHTML = v.apply(null, args);
     if (v.after) v.after.apply(null, args);
+    if (window.REEL) REEL.enhance(view);
     const depth = parts.filter(Boolean).length + (["track", "course", "module", "dunit", "game", "cli", "day", "quiz", "wcards", "wlist", "wday", "hdlg"].includes(name) ? 1 : 0);
     MOTION.push(view, prevDepth == null ? 0 : depth > prevDepth ? 1 : depth < prevDepth ? -1 : 0); prevDepth = depth;
     view.querySelectorAll("svg.diagram").forEach((g) => MOTION.draw(g));
-    document.querySelectorAll("[data-route]").forEach((a) => a.classList.toggle("on", a.dataset.route === name || (name === "day" && a.dataset.route === "plan") || (name === "quiz" && a.dataset.route === "plan") || (["track", "course", "module"].includes(name) && a.dataset.route === "learn") || (["cli", "subnet", "tickets", "labs", "interview", "desk"].includes(name) && a.dataset.route === "practice") || (["dunit", "arcade", "game", "wort", "wcards", "wlist", "wday", "hoeren", "hdlg"].includes(name) && a.dataset.route === "german")));
+    document.querySelectorAll("[data-route]").forEach((a) => a.classList.toggle("on", a.dataset.route === name || (name === "day" && a.dataset.route === "plan") || (name === "quiz" && a.dataset.route === "plan") || (["track", "course", "module"].includes(name) && a.dataset.route === "learn") || (["cli", "subnet", "tickets", "labs", "interview", "desk", "reels"].includes(name) && a.dataset.route === "practice") || (["dunit", "arcade", "game", "wort", "wcards", "wlist", "wday", "hoeren", "hdlg"].includes(name) && a.dataset.route === "german")));
     if (window.innerWidth <= 760) closeDE();
     document.body.classList.remove("nav-open"); if (!panel.classList.contains("open")) scrim.classList.remove("on");
     if (WS) document.querySelectorAll('[data-route="german"]').forEach((a) => a.classList.toggle("duty-due", !WS.dutyDone()));
