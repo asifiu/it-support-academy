@@ -202,3 +202,154 @@
     ["Cisco: Basic System Management Command Reference (ntp master)", "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/bsm/command/bsm-cr-book/bsm-cr-n1.html"]
   ]);
 })();
+
+/* IP services depth road, part 2 (2026-12-07): QoS in depth (Professional) and a services casebook
+   (Professional). Still open for ccna-services: 2 Senior modules, a capstone lab and 10 interview questions;
+   then ccna-security and ccna-auto.
+   Facts checked 7 Dec 2026:
+   - cisco.com, Catalyst 9000 QoS white paper (c11-742388): DSCP is trusted by default on incoming packets and
+     markings stay unchanged unless a policy changes them. The Catalyst 9500X guide says DSCP for routed and CoS
+     for bridged packets; the 16.12 Catalyst 9300 guide says trust falls back to CoS for pure Layer 2 packets.
+     The content says the details depend on platform and release.
+   - cisco.com, Catalyst 9300 17.9 QoS guide: eight egress queues per port, two of them can be priority queues
+     (priority level 1 is served before level 2); shaping or policing a priority queue limits it to that rate.
+   - cisco.com, IOS XE LLQ with priority percentage guide: a "priority" class without an explicit police is
+     policed to its rate only when the interface or parent is congested (conditional policing).
+   - cisco.com, Enterprise QoS SRND and Business Ready Branch guide: voice targets one-way delay 150 ms or less
+     (ITU G.114), jitter 30 ms, loss 1 percent. An older Cisco IP SLA paper names 120 ms; stated in the content.
+   - learn.microsoft.com, "Implement QoS in Microsoft Teams": audio 50000-50019 DSCP 46 (EF), video 50020-50039
+     DSCP 34 (AF41), sharing 50040-50059 DSCP 18 (AF21), signalling 50070-50089 UDP DSCP 40 (CS5, not
+     configurable); the Teams admin center setting "Insert QoS markers" is Off by default; Mac and mobile clients
+     use fixed markings.
+   - learn.microsoft.com: Kerberos needs clocks less than 5 minutes apart (Event 142 article). "Virtualizing domain
+     controllers with Hyper-V" says to uncheck Time Synchronization; the Event 142 article quotes the Hyper-V team
+     preferring to keep it on with a reliable host source. The content names both views.
+   - DSCP values EF 46, AFxy = 8x + 2y, CSn = 8n are defined in IETF RFC 2474, 2597 and 3246. */
+(function () {
+  const c = (window.COURSES || []).find((x) => x.id === "ccna-services");
+  if (!c) return;
+  c.hours = 16;
+  c.short = "How a client really gets online, NAT and PAT in depth, DHCP with relays, options and conflicts, NTP, syslog and SNMPv3, QoS for voice and Teams, and a casebook of six real service incidents.";
+
+  const add = [
+
+  { id: "qos-deep", title: "QoS in depth: marking, queues, policing and shaping", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "QoS does not make a link faster. It decides who waits and who is dropped when a link is full. If a link is never full, QoS does nothing. If it is full for even a few milliseconds, a voice packet stuck behind a large file copy arrives too late, and the caller hears a robot voice. QoS is the queue manager at a busy checkout: it opens a fast lane for the few customers who cannot wait."],
+    ["h", "The four jobs of QoS"],
+    ["parts", [["Classify and mark", "Recognise the traffic (by ACL, port, application or an existing marking) and write a DSCP value into the IP header, as close to the source as possible"],
+      ["Queue", "On every outgoing interface, put packets into different queues; a priority queue for voice, guaranteed shares for business data, and the rest in class-default"],
+      ["Police", "Measure a class against a rate and drop or re-mark what is above it. Hard, no delay, but drops"],
+      ["Shape", "Hold packets back in a buffer so the output never goes above a rate. Smooth, adds delay, fewer drops. Needed when the provider sells you 100 Mbit/s on a 1 Gbit/s port"]]],
+    ["eg", "Policing is the bouncer who sends people home when the club is full. Shaping is the queue outside the door: everyone gets in, just later."],
+    ["h", "What voice needs"],
+    ["p", "Cisco's QoS design guides use these targets for voice: one-way delay 150 ms or less (based on ITU-T G.114), jitter 30 ms or less, and loss 1 percent or less. An older Cisco IP SLA paper names 120 ms as the delay limit, so treat 150 ms as the outer edge, not a goal. Bandwidth is rarely the problem: one call needs well under 100 kbit/s. The problem is waiting time in queues."],
+    ["part", "2", "Go deeper"],
+    ["h", "DSCP: the number that travels with the packet"],
+    ["p", "The IP header has a 6-bit DSCP field, so values 0 to 63. Switches also know CoS, 3 bits inside an 802.1Q tag, but CoS is lost at every router because the tag is removed. DSCP stays in the IP header end to end, unless a device or a provider rewrites it. The common values are standards from the IETF, not Cisco inventions."],
+    ["parts", [["EF = 46", "Expedited Forwarding: voice media. Goes into the priority queue"],
+      ["AF41 = 34", "Video and interactive meetings"],
+      ["AF21 = 18", "Transactional data, for example screen sharing or ERP"],
+      ["CS3 = 24 / CS5 = 40", "Call signalling (Cisco phones often use CS3, Microsoft Teams uses CS5 for its signalling)"],
+      ["CS6 = 48", "Network control: routing protocols such as OSPF hellos"],
+      ["0 = default", "Best effort: everything without a special mark"]]],
+    ["tip", "AF values follow a formula: AFxy = 8x + 2y. AF41 = 32 + 2 = 34. AF21 = 16 + 2 = 18. The y is drop preference: AF43 is dropped before AF41 inside the same class."],
+    ["h", "Trust boundary: who may set the mark?"],
+    ["p", "If every PC could mark its own traffic EF, a user would mark a game download as voice and steal the priority queue. So you decide where marks are believed: the trust boundary. Common designs trust an IP phone (and re-mark the PC behind it), or trust only known applications and ports, and set everything else to 0 at the access port."],
+    ["p", "On Catalyst 9000 switches, Cisco's QoS white paper says DSCP is trusted by default and markings pass unchanged unless a policy changes them. That is different from the old Catalyst 2960/3750 world, where QoS was off or untrusted until you configured it. Some guides add details (CoS for pure Layer 2 frames, routed vs bridged on the 9500X), so check the guide for your platform and release."],
+    ["warn", "Default trust on Catalyst 9000 means a PC that marks EF gets EF treatment on every switch hop. If you want a trust boundary, you must build it with an ingress policy that re-marks."],
+    ["h", "Marking Teams traffic at the source"],
+    ["p", "Microsoft recommends fixed source port ranges per media type and a DSCP value for each. In the Teams admin center the setting 'Insert Quality of Service (QoS) markers for real-time media traffic' is Off by default. On Windows the DSCP mark is set by Group Policy, Intune (NetworkQoSPolicy CSP) or PowerShell; Mac and mobile clients use fixed markings that you cannot change."],
+    ["cmd", "PS> New-NetQosPolicy -Name \"Teams Audio\" -AppPathNameMatchCondition \"ms-teams.exe\" `\n      -IPProtocolMatchCondition Both -IPSrcPortStartMatchCondition 50000 `\n      -IPSrcPortEndMatchCondition 50019 -DSCPAction 46 -NetworkProfile All\n\n# Microsoft's recommended ranges:\n# Audio      50000-50019  DSCP 46 (EF)\n# Video      50020-50039  DSCP 34 (AF41)\n# Sharing    50040-50059  DSCP 18 (AF21)\n# Signalling 50070-50089  DSCP 40 (CS5), UDP, not configurable", "Marks audio from the new Teams client. Prove it with Wireshark: ip.dsfield.dscp == 46"],
+    ["h", "MQC: three building blocks for every policy"],
+    ["p", "Cisco routers and switches use the Modular QoS CLI. A class-map says 'which packets', a policy-map says 'what to do with each class', and service-policy attaches the policy to an interface in one direction."],
+    ["cmd", "class-map match-any VOICE\n match dscp ef\nclass-map match-any VIDEO\n match dscp af41\nclass-map match-any SIGNAL\n match dscp cs3 cs5\n!\npolicy-map WAN-QUEUE\n class VOICE\n  priority percent 20\n class VIDEO\n  bandwidth remaining percent 30\n class SIGNAL\n  bandwidth remaining percent 5\n class class-default\n  bandwidth remaining percent 65\n  fair-queue\n!\ninterface GigabitEthernet0/0/1\n service-policy output WAN-QUEUE", "Voice gets the low-latency priority queue; the rest share what remains"],
+    ["h", "LLQ: the priority queue and its limit"],
+    ["p", "Low Latency Queueing (the priority command) means: send this queue first, always. To stop voice from starving everything else, Cisco's IOS XE guides describe the priority class as policed to its configured rate only when the interface is congested (conditional policing). Without congestion it can use more. Most designs keep all priority traffic under about one third of the link, so data still flows."],
+    ["p", "On Catalyst 9000 switches each port has eight egress queues and two of them can be priority queues (priority level 1 is served before level 2). Cisco's guide says that a priority queue with an explicit police or shape is limited to that rate whatever the other queues do. Many teams add an explicit police to the switch priority queue so a mis-marked PC cannot fill it."],
+    ["h", "Shaping a sub-rate WAN: the hierarchical policy"],
+    ["p", "Classic trap: the provider sells 100 Mbit/s, but the router port runs at 1 Gbit/s. The router never sees congestion on its own port, so its queues are always empty and LLQ never acts. The real queue builds up in the provider's box, where your marks are ignored. The fix is a parent policy that shapes to the contract rate and a child policy that does the queuing inside it."],
+    ["cmd", "policy-map WAN-SHAPE-100M\n class class-default\n  shape average 95000000\n  service-policy WAN-QUEUE\n!\ninterface GigabitEthernet0/0/1\n service-policy output WAN-SHAPE-100M", "Shape slightly under the contract (here 95 percent) so the queue stays on your router, where you control it"],
+    ["h", "Read the counters"],
+    ["cmd", "R1# show policy-map interface GigabitEthernet0/0/1 output\n Service-policy output: WAN-SHAPE-100M\n  Class-map: class-default (match-any)\n   queue limit 416 packets\n   (queue depth/total drops/no-buffer drops) 0/1532/0\n   shape (average) cir 95000000, bc 380000, be 380000\n   Service-policy : WAN-QUEUE\n    Class-map: VOICE (match-any)\n      1843021 packets, 394406494 bytes\n      Priority: 20% (19000 kbps), burst bytes 475000, b/w exceed drops: 0\n    Class-map: class-default (match-any)\n      (total drops) 1532", "Read packets per class (is the marking arriving?) and drops per class (who suffers?). Values here are an example"],
+    ["parts", [["Voice class shows 0 packets", "The marking is not arriving. Check the source policy, the trust boundary and any device in between that re-marks to 0"],
+      ["Drops in VOICE", "Priority rate too small for the number of calls, or something else is marked EF"],
+      ["Drops in class-default only", "Normal during busy hours. That is QoS working: bulk traffic waits, voice does not"],
+      ["Counters never move", "The policy is on the wrong interface or the wrong direction, or a sub-rate link has no shaper"]]],
+    ["warn", "Many internet providers set DSCP to 0 at their edge. QoS across the public internet is best effort; you control your LAN, your WAN edge queue and an MPLS or SD-WAN service that honours marks by contract."],
+    ["part", "3", "Practice"],
+    ["steps", ["On a Windows PC, create the Teams audio QoS policy with New-NetQosPolicy and confirm with Get-NetQosPolicy",
+      "Capture a call in Wireshark and filter ip.dsfield.dscp == 46. No match? Check the Teams admin center setting and gpupdate /force",
+      "In CML or on a lab router, build the WAN-QUEUE policy, attach it outbound and read show policy-map interface",
+      "Add the WAN-SHAPE parent at 10 Mbit/s, then start a large iperf3 transfer and a ping marked EF; compare the ping times with and without the shaper",
+      "Write one paragraph in German for a ticket: 'Sprachqualität schlecht, Ursache Warteschlange am WAN-Router, Lösung Shaping und Priorisierung'"]],
+    ["done", ["I can name EF, AF41, AF21, CS5 and their numbers", "I can explain trust boundary and the Catalyst 9000 default", "I built LLQ inside a shaper and read the counters", "I proved a Teams mark in Wireshark"]],
+    ["sum", ["QoS manages waiting, not speed", "Voice: 150 ms, 30 ms jitter, 1 percent loss", "Mark near the source, decide the trust boundary", "LLQ for voice, limit it, rest in class-default", "Sub-rate WAN: shape parent, queue child", "show policy-map interface tells the truth"]]
+  ], quiz: [
+    ["What is the DSCP value for EF (voice media)?", ["46", "34", "18", "24"], 0],
+    ["Your provider sells 100 Mbit/s on a 1 Gbit/s port. Why does LLQ alone not help?", ["Your port never congests, so the queue builds in the provider's device; you need a shaper at the contract rate", "LLQ only works on switches", "LLQ needs CoS, not DSCP", "The provider removes the priority command"], 0],
+    ["What is the difference between policing and shaping?", ["Policing drops or re-marks above the rate; shaping buffers and delays to stay under it", "Shaping drops, policing buffers", "Both only mark packets", "Policing works on input only, shaping on input only"], 0],
+    ["By Cisco's QoS white paper, what do Catalyst 9000 switches do with incoming DSCP by default?", ["Trust it and pass it unchanged unless a policy changes it", "Set everything to 0", "Drop marked packets", "Convert all DSCP to CoS 5"], 0],
+    ["AF41 equals which DSCP value, using AFxy = 8x + 2y?", ["34", "41", "36", "26"], 0],
+    ["In show policy-map interface, the VOICE class shows 0 packets during a call. First thing to check?", ["Whether the DSCP mark arrives at all (source policy, Teams setting, re-marking on the way)", "The OSPF cost", "The DHCP lease time", "The NTP stratum"], 0],
+    ["Which Teams setting must be on before Windows clients mark media, according to Microsoft?", ["Insert Quality of Service (QoS) markers for real-time media traffic", "Allow cloud recording", "Meeting chat", "Anonymous join"], 0]
+  ]},
+
+  { id: "svccases", title: "Services casebook: six real incidents with DHCP, DNS, NAT, NTP, syslog and QoS", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Service incidents are sneaky: the links are up, the routing table looks fine, and yet users cannot work. Each case shows what people saw, what you check, the real cause, the fix and the lesson. Stop at 'Your move', decide what you would check, then read on."],
+    ["p", "Five commands solve most of these cases: ipconfig /all on the client, show ip dhcp binding and show ip dhcp conflict, show ip nat translations and statistics, show ntp associations, and show policy-map interface. The sixth tool is a packet capture."],
+    ["part", "2", "Go deeper"],
+    ["h", "Case 1: the new VLAN gets 169.254 addresses"],
+    ["p", "Symptom: a new office floor with VLAN 40 goes live on Monday. Every laptop gets 169.254.x.x. The other floors are fine. Your move? On the Layer 3 switch: show run interface vlan 40, then on the DHCP server check the scope. The SVI has no ip helper-address, because the change plan copied the VLAN but forgot the relay line. Without it, the DHCP Discover broadcast never leaves VLAN 40. A second check found the next mistake: the scope on the Windows DHCP server was created, but not activated. Fix: add ip helper-address with the DHCP server address on interface vlan 40, activate the scope, and test with ipconfig /renew. Lesson: a new VLAN has a checklist (SVI, helper, scope, options 3 and 6, firewall rule for UDP 67/68 to the server) and someone tests one real client before go-live."],
+    ["cmd", "interface Vlan40\n ip address 10.10.40.1 255.255.255.0\n ip helper-address 10.10.1.10", "The relay turns the broadcast into a unicast to the server and adds giaddr so the server picks the right scope"],
+    ["h", "Case 2: random users get 'IP address conflict' after a weekend"],
+    ["p", "Symptom: on Monday morning, a few users see a Windows warning about an IP address conflict and lose the network. Your move? show ip dhcp conflict on the router that runs DHCP for that VLAN, and the ARP table. Over the weekend a colleague set up three new network printers with static addresses from the middle of the DHCP pool. The router's ping check finds some of these and marks them as conflicts, but a printer that was off during the check is not found, the address is leased, and when the printer comes back two devices share one IP. Fix: move printers to DHCP reservations or to an excluded range, add ip dhcp excluded-address for the static part, clear the conflicts. Lesson: static devices live outside the pool, always, and the IP plan in the documentation says where."],
+    ["cmd", "R1# show ip dhcp conflict\nIP address        Detection method   Detection time\n10.10.20.57       Ping               Dec 07 2026 08:12 AM\n10.10.20.61       Gratuitous ARP     Dec 07 2026 08:40 AM\nR1(config)# ip dhcp excluded-address 10.10.20.1 10.10.20.99\nR1# clear ip dhcp conflict *", "Output shape varies by release; the detection method tells you who found the conflict"],
+    ["h", "Case 3: internet slow and some sites fail at peak time"],
+    ["p", "Symptom: every day around 10:00 and 14:00, some websites do not load, new Teams calls fail to connect, and users say 'the internet is down', while ping to 8.8.8.8 still works. Your move? show ip nat statistics and show ip nat translations | count. The office of 400 people sits behind one public address with PAT. Each user has dozens of open sessions (browsers, Teams, OneDrive, updates), so tens of thousands of translations exist and new ones fail for some destinations. Long timeouts make it worse: idle entries stay in the table. Fix: add a small pool of public addresses with overload, shorten the idle timeouts carefully, and check whether the router platform has a translation limit. Lesson: PAT has about 64,000 ports per public address and protocol in theory, fewer in practice. Monitor the number of translations like you monitor CPU."],
+    ["cmd", "ip nat pool PAT-POOL 203.0.113.10 203.0.113.13 netmask 255.255.255.248\nip nat inside source list NAT-INSIDE pool PAT-POOL overload", "Four public addresses with overload instead of one"],
+    ["h", "Case 4: the domain cannot be joined, Kerberos fails, certificates show errors"],
+    ["p", "Symptom: after a power cut in the server room, users report that they cannot log on with 'The time difference between the client and server is too big', and some web tools show certificate errors. Your move? On the core switch: show ntp associations. No line has a star. The core used an internal NTP server that rebooted and lost its source, and the switch clock reset to a default after the power cut because it has no battery-backed clock. Domain controllers took time from the hypervisor host, which also drifted. Kerberos allows only a small time difference (5 minutes by default in AD), so logons fail. Fix: give the core and the PDC emulator domain controller several reliable outside NTP sources, let the other domain controllers follow the domain hierarchy, and stop domain controllers from mixing two time sources. Microsoft's page on virtualising domain controllers with Hyper-V says to turn off the Time Synchronization integration service; an older Microsoft troubleshooting article quotes the Hyper-V team, who prefer to keep it on and give the host a reliable source. Both agree on the point that matters: the PDC emulator needs one accurate outside source, and a DC must not take time from two providers. Lesson: time is a dependency of authentication, logs and TLS; monitor NTP sync like a service."],
+    ["cmd", "Core# show ntp associations\n  address         ref clock       st   when   poll reach  delay  offset   disp\n ~10.10.1.5       .INIT.          16      -     64     0  0.000   0.000 15937.\n * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured", "Stratum 16 and reach 0: the source is not usable. No star means no sync"],
+    ["h", "Case 5: the security team asks for the logs of last night, and they are not there"],
+    ["p", "Symptom: after a suspicious login on a switch, the security team asks for the syslog messages of the night. The syslog server has nothing from that switch for three weeks. Your move? show logging on the switch: the logging host line points to the old syslog server's IP, which was moved during a server migration. The switch also logged only to a small buffer, which had already wrapped. Fix: point all devices to the new server (better a DNS name or two servers), set the source interface to a loopback or management interface so the firewall rule matches, and add a monitoring check 'no messages from device X for 24 hours'. Lesson: logging that nobody checks is as good as no logging. Test it after every server migration with a harmless event, for example shut and no shut on an unused test port."],
+    ["cmd", "logging host 10.10.5.20\nlogging host 10.20.5.20\nlogging source-interface Loopback0\nlogging trap informational\nservice timestamps log datetime msec localtime show-timezone", "Two receivers, one known source address, readable time stamps"],
+    ["h", "Case 6: Teams calls sound like robots only during backups"],
+    ["p", "Symptom: from 18:00, when the backup to the cloud starts, calls from the branch office crackle and drop words. During the day calls are fine. Your move? Wireshark on a branch laptop during a call: DSCP 46 is present. show policy-map interface on the WAN router: the VOICE class has packets, but no drops, and class-default has no drops either. The router queue never fills, because the 1 Gbit/s port is faster than the 200 Mbit/s contract, so the provider's device drops packets at random, voice included. Fix: put a parent shaper at about 95 percent of the contract rate around the existing queuing policy, and limit the backup to a fixed share. Lesson: a QoS policy without a shaper on a sub-rate link is decoration."],
+    ["parts", [["Before", "Router counters: no drops anywhere. Users: bad calls. The real queue was in the provider's box"],
+      ["After", "Router counters: drops in class-default during the backup, 0 drops in VOICE. Users: clean calls"]]],
+    ["h", "Patterns across all six"],
+    ["parts", [["Forgotten dependencies", "Cases 1, 4 and 5: relays, time sources and log targets are set once and forgotten until something moves"],
+      ["Shared limits", "Cases 2 and 3: an address pool and a port pool are both finite; plan, exclude and monitor them"],
+      ["Where the queue really is", "Case 6: QoS works only where congestion happens, so make congestion happen on your device"],
+      ["Change discipline", "All six: a checklist per change, one real test after it, and monitoring that would have caught it"]]],
+    ["part", "3", "Practice"],
+    ["steps", ["Rebuild case 1 in Packet Tracer: two VLANs, a router as DHCP server, remove the helper on one SVI and read the client result",
+      "Rebuild case 2: a static address inside the pool, read show ip dhcp conflict, then fix it with excluded-address",
+      "Write a one-page new-VLAN checklist from case 1 and keep it in your notes",
+      "For case 4, write the German ticket text in three sentences: Zeitabweichung, NTP-Quelle, Anmeldung mit Kerberos",
+      "For case 6, draw the path from laptop to cloud and mark where the queue was before and after the fix"]],
+    ["done", ["Case 1 rebuilt and fixed", "Case 2 rebuilt with excluded-address", "New-VLAN checklist written", "I can name the four patterns"]],
+    ["sum", ["169.254 on a new VLAN: helper and scope", "Static devices outside the pool", "PAT ports run out: more addresses, monitor translations", "No NTP star: logons and TLS break", "Logging nobody tests does not exist", "Sub-rate WAN needs a shaper"]]
+  ], quiz: [
+    ["All clients in a new VLAN get 169.254.x.x, other VLANs work. Most likely cause?", ["Missing ip helper-address on the new SVI or an inactive scope", "Wrong NTP server", "PAT port exhaustion", "A QoS policy on the WAN"], 0],
+    ["Why should printers with static IPs never be inside the DHCP pool?", ["The server can lease the same address to another device and cause a conflict", "Printers cannot use DHCP", "It makes NAT slower", "Syslog stops working"], 0],
+    ["400 users share one public IP with PAT and some new sessions fail at peak time. Good fix?", ["Use a small pool of public addresses with overload and monitor the translation count", "Turn off NAT", "Increase the DHCP lease time", "Use a static NAT for every user"], 0],
+    ["show ntp associations shows stratum 16, reach 0 and no star. What does it mean?", ["The device is not synchronised to any usable time source", "The device is the master clock", "Everything is fine", "NTP is using SNMP"], 0],
+    ["Calls are bad only during backups, but the WAN router shows no drops. Port 1 Gbit/s, contract 200 Mbit/s. Fix?", ["A parent shaper just under 200 Mbit/s with the queuing policy inside it", "A larger DHCP pool", "A second syslog server", "Remove the priority queue"], 0],
+    ["What does logging source-interface Loopback0 help with?", ["All syslog messages come from one known address, so firewall rules and server filters match", "It makes logs encrypted", "It turns off console logging", "It stores logs on the loopback"], 0]
+  ]}
+
+  ];
+  add.forEach((m) => { if (!c.modules.some((x) => x.id === m.id)) c.modules.push(m); });
+
+  c.res = (c.res || []).concat([
+    ["Cisco: Catalyst 9000 QoS and Queuing White Paper", "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9000/white-paper-c11-742388.html"],
+    ["Cisco: Low Latency Queueing with Priority Percentage Support, IOS XE 17", "https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/qos_conmgt/configuration/xe-17/qos-conmgt-xe-17-book/qos-conmgt-llq-pps.html"],
+    ["Cisco: Configuring QoS, Catalyst 9300, IOS XE 17.9", "https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9300/software/release/17-9/configuration_guide/qos/b_179_qos_9300_cg/configuring_qos.html"],
+    ["Microsoft Learn: Implement Quality of Service (QoS) in Microsoft Teams", "https://learn.microsoft.com/microsoftteams/qos-in-teams"],
+    ["Microsoft Learn: QoS in Teams desktop clients on Windows", "https://learn.microsoft.com/microsoftteams/qos-in-teams-clients"],
+    ["Microsoft Learn: Virtualizing domain controllers with Hyper-V", "https://learn.microsoft.com/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controllers-hyper-v"]
+  ]);
+})();
