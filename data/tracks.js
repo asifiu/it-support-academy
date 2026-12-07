@@ -15,7 +15,8 @@ window.AREAS = [
   { id: "gws", title: "Google Workspace", courses: ["gws"] },
   { id: "cloud", title: "Cloud", courses: ["cloud", "azure"] },
   { id: "linux", title: "Linux", courses: ["linux"] },
-  { id: "net", title: "Networking and Cisco (CCNA)", courses: ["net", "ccna-switch", "ccna-route", "ccna-services", "ccna-security", "ccna-auto"] }
+  { id: "net", title: "Networking and Cisco (CCNA)", courses: ["net", "ccna-switch", "ccna-route", "ccna-services", "ccna-security", "ccna-auto"] },
+  { id: "career", title: "Career in Germany", courses: ["jobsearch"] }
 ];
 window.TRACKS = [
   { id: "support", title: "IT Support", role: "Service desk, 1st and 2nd level support, field support",
