@@ -36,7 +36,7 @@ Each run: take the next course below and grow it into a full road: at least 3 Fo
 - [ ] More Deutsch Arcade games: listening quiz with IT phone calls, Präpositionen-Sprint, Adjektivendungen-Duell
 - [x] IT vocabulary pack: done inside Wortschatz (2000 words, data/wortschatz-*.js)
 - [ ] Wortschatz: grow to 3000 words (B1.2 and B2 topics: health system, environment debate, job interview, contracts); append new topics in a new file, never reorder existing words (progress keys use the position)
-- [ ] Listening practice: short dialogues read by the speech engine with comprehension questions
+- [x] Listening practice: done 2026-12-07 as "Hören" (data/hoeren.js, js/hoeren.js): 12 IT hotline calls A2 to B2 with questions, transcript and key words. Next: 12 more calls (field visit, phone with HR, on-call night call, vendor support call)
 
 ## IT courses (priority 3)
 - [ ] Windows Server: DNS and DHCP in depth, file services (DFS, quotas), print server (Professional)

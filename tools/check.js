@@ -63,7 +63,7 @@ const sandbox = vm.createContext({ window: {} });
 srcs.filter((s) => s.startsWith("data/")).forEach((s) => { try { vm.runInContext(read(s), sandbox, { filename: s, timeout: 2000 }); } catch (e) { fail(`${s}: does not load (${e.message})`); } });
 const W = sandbox.window, C = W.COURSES || [], L = W.LESSONS || {};
 (W.PLAN || []).forEach((w) => w.days.forEach((_, i) => { if (!L[`${w.id}-${i + 1}`]) fail(`plan: day ${w.id}-${i + 1} has no lesson`); }));
-const ROUTES = new Set(["plan", "market", "subnet", "cli", "desk", "tickets", "interview", "itil", "handbook", "german", "practice", "learn", "wort", "today"]);
+const ROUTES = new Set(["plan", "market", "subnet", "cli", "desk", "tickets", "interview", "itil", "handbook", "german", "practice", "learn", "wort", "today", "hoeren"]);
 const linkOk = (u) => {
   if (!u.startsWith("#")) return true;
   const p = u.slice(2).split("/");

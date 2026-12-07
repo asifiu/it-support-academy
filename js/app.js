@@ -699,6 +699,7 @@
       <div class="bento">
         ${next ? `<a class="card task wide cont" href="#/dunit/${esc(next.id)}"><span class="tic">${ICON("play")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Continue</p><h3>${esc(unitById(next.id).level)} Lektion ${next.n}: ${esc(next.title)}</h3><p class="muted small" style="margin:0">${esc(next.goal)}</p></a>` : ""}
         ${WS ? `<a class="card task wide" href="#/wort"><span class="tic">${ICON("list")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Wortschatz</p><h3>${WS.total} words with English and বাংলা</h3><p class="muted small" style="margin:0">Shuffle cards, word list, Play all and your Tagesziel</p></a>` : ""}
+        ${window.HOEREN ? `<a class="card task wide" href="#/hoeren"><span class="tic">${ICON("speaker")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Hören</p><h3>${HOEREN.length} calls to the IT hotline</h3><p class="muted small" style="margin:0">Listen, answer, then read: German you will hear at work</p></a>` : ""}
         <a class="card task wide" href="#/arcade"><span class="tic">${ICON("target")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Deutsch Arcade</p><h3>Play: der/die/das, Memory, Diktat, Verben</h3><p class="muted small" style="margin:0">Fast games, every point is XP</p></a>
         <button class="card task wide" data-open-ki="de" style="text-align:left;font:inherit;cursor:pointer;width:100%"><span class="tic">${ICON("mic")}</span><span class="corner">${ICON("spark")}</span><p class="pl-label">KI-Gesprächspartner</p><h3>Speak and write with corrections</h3><p class="muted small" style="margin:0">Stays at your level, asks you questions, corrects every mistake</p></button>
         <button class="card task wide" data-open-de style="text-align:left;font:inherit;cursor:pointer;width:100%"><span class="tic">${ICON("cards")}</span><span class="corner">${ICON("expand")}</span><p class="pl-label">Flashcards</p><h3>${germanDue().length} cards due today</h3><p class="muted small" style="margin:0">Words from your lessons plus workplace phrases</p></button>
@@ -875,6 +876,7 @@
       Object.values(S.itil).forEach((v) => { x += v * 10; });
       Object.values(S.tickets).forEach((v) => { x += v * 10; });
       Object.entries(S.cards).forEach(([k, v]) => { if (k.startsWith("w-") && v.box >= 4) x += 5; });
+      Object.entries(S.quiz).forEach(([k, v]) => { if (k.startsWith("hr-")) x += v * 10; });
       x += Object.keys(S.wdd || {}).length * 50;
       return x;
     }
@@ -1273,6 +1275,8 @@
 
   /* ---------- Wortschatz (js/wortschatz.js) ---------- */
   const WS = window.WORTSCHATZ_APP ? WORTSCHATZ_APP({ state: () => S, save, esc, ICON, sayBtn, MOTION, shuffled }) : null;
+  const HR = window.HOEREN_APP ? HOEREN_APP({ state: () => S, save, esc, ICON, MOTION }) : null;
+  if (HR) Object.assign(views, HR.views);
   const DESKX = window.DESK_APP ? DESK_APP({ state: () => S, save, esc, ICON, MOTION, shuffled }) : null;
   if (DESKX) Object.assign(views, DESKX.views);
   if (WS) {
@@ -1343,10 +1347,10 @@
     const v = views[name] || notFound;
     view.innerHTML = v.apply(null, args);
     if (v.after) v.after.apply(null, args);
-    const depth = parts.filter(Boolean).length + (["track", "course", "module", "dunit", "game", "cli", "day", "quiz", "wcards", "wlist", "wday"].includes(name) ? 1 : 0);
+    const depth = parts.filter(Boolean).length + (["track", "course", "module", "dunit", "game", "cli", "day", "quiz", "wcards", "wlist", "wday", "hdlg"].includes(name) ? 1 : 0);
     MOTION.push(view, prevDepth == null ? 0 : depth > prevDepth ? 1 : depth < prevDepth ? -1 : 0); prevDepth = depth;
     view.querySelectorAll("svg.diagram").forEach((g) => MOTION.draw(g));
-    document.querySelectorAll("[data-route]").forEach((a) => a.classList.toggle("on", a.dataset.route === name || (name === "day" && a.dataset.route === "plan") || (name === "quiz" && a.dataset.route === "plan") || (["track", "course", "module"].includes(name) && a.dataset.route === "learn") || (["cli", "subnet", "tickets", "labs", "interview", "desk"].includes(name) && a.dataset.route === "practice") || (["dunit", "arcade", "game", "wort", "wcards", "wlist", "wday"].includes(name) && a.dataset.route === "german")));
+    document.querySelectorAll("[data-route]").forEach((a) => a.classList.toggle("on", a.dataset.route === name || (name === "day" && a.dataset.route === "plan") || (name === "quiz" && a.dataset.route === "plan") || (["track", "course", "module"].includes(name) && a.dataset.route === "learn") || (["cli", "subnet", "tickets", "labs", "interview", "desk"].includes(name) && a.dataset.route === "practice") || (["dunit", "arcade", "game", "wort", "wcards", "wlist", "wday", "hoeren", "hdlg"].includes(name) && a.dataset.route === "german")));
     if (window.innerWidth <= 760) closeDE();
     document.body.classList.remove("nav-open"); if (!panel.classList.contains("open")) scrim.classList.remove("on");
     if (WS) document.querySelectorAll('[data-route="german"]').forEach((a) => a.classList.toggle("duty-due", !WS.dutyDone()));
