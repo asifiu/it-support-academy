@@ -853,6 +853,7 @@
     };
     $("#imp").onchange = (e) => {
       const f = e.target.files[0]; if (!f) return;
+      if (f.size > 2 * 1024 * 1024) { $("#sMsg").textContent = "That file is too large to be an IT Academy progress file (max 2 MB)."; return; }
       f.text().then((txt) => {
         try { const d = JSON.parse(txt); if (typeof d !== "object" || !d.done) throw 0; S = clean(d); save(); $("#sMsg").textContent = "Imported."; }
         catch (err) { $("#sMsg").textContent = "That file is not an IT Academy progress file."; }

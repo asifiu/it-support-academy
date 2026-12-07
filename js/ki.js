@@ -9,7 +9,19 @@ window.KI = (function () {
     ["claude-haiku-5-5", "Claude Haiku 5.5 (fast, about 40x cheaper)"]
   ];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const load = () => { try { return Object.assign({ key: "", model: MODELS[0][0], level: "B1", voice: false }, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch (e) { return { key: "", model: MODELS[0][0], level: "B1", voice: false }; } };
+  /* Stored settings are checked field by field: only known models and levels, a key that looks like an Anthropic key. */
+  const DEFAULTS = { key: "", model: MODELS[0][0], level: "B1", voice: false };
+  const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
+  const load = () => {
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch (e) { d = {}; }
+    return {
+      key: typeof d.key === "string" && /^sk-ant-[A-Za-z0-9_-]{20,200}$/.test(d.key) ? d.key : "",
+      model: MODELS.some((m) => m[0] === d.model) ? d.model : DEFAULTS.model,
+      level: LEVELS.includes(d.level) ? d.level : DEFAULTS.level,
+      voice: d.voice === true
+    };
+  };
   let cfg = load();
   const saveCfg = () => localStorage.setItem(STORE, JSON.stringify(cfg));
   let mode = "it";                 // "it" | "de"
@@ -91,7 +103,7 @@ Regeln:
 
   function wire(body) {
     const save = body.querySelector("#kiSave");
-    if (save) save.onclick = () => { const k = body.querySelector("#kiKey").value.trim(); if (!/^sk-ant-/.test(k)) { body.querySelector("#kiKey").focus(); alert("That does not look like an Anthropic API key (it starts with sk-ant-)."); return; } cfg.key = k; cfg.model = body.querySelector("#kiModel").value; saveCfg(); clientP = null; render(); };
+    if (save) save.onclick = () => { const k = body.querySelector("#kiKey").value.trim(); if (!/^sk-ant-[A-Za-z0-9_-]{20,200}$/.test(k)) { body.querySelector("#kiKey").focus(); alert("That does not look like an Anthropic API key (it starts with sk-ant-)."); return; } cfg.key = k; cfg.model = body.querySelector("#kiModel").value; saveCfg(); clientP = null; render(); };
     body.querySelectorAll("[data-kimode]").forEach((b) => b.onclick = () => { mode = b.dataset.kimode; render(); });
     const lv = body.querySelector("#kiLevel"); if (lv) lv.onchange = () => { cfg.level = lv.value; saveCfg(); hist.de = []; render(); };
     const vc = body.querySelector("#kiVoice"); if (vc) vc.onchange = () => { cfg.voice = vc.checked; saveCfg(); };

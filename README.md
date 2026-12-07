@@ -133,3 +133,14 @@ After a change, raise `VERSION` in `sw.js` so installed phones load the new cont
 - Lessons for weeks 2 to 8 are added week by week as the course goes on.
 - ITIL exam facts were checked from secondary sources in Nov 2026. Read the official PeopleCert syllabus before booking.
 - All tools and resources in the plan are free (evaluation ISOs, free tiers, open source).
+
+## Security
+
+The app is a static site: no server, no accounts, no database; progress stays in the browser (localStorage).
+
+- **Content Security Policy** (index.html): scripts only from this site, no inline scripts, no plugins, no foreign forms, network only to this site and (for the optional KI tutor) api.anthropic.com.
+- **Trusted Types**: `require-trusted-types-for 'script'; trusted-types default`. Every HTML string passes the single "default" policy in `js/safe.js`, which lets the app's escaped templates through and turns anything that could run code (script/iframe tags, inline event handlers, javascript: URLs) into plain text. No other policy can be created. Browsers without Trusted Types get the same check on innerHTML and insertAdjacentHTML.
+- **All text is escaped** (`esc()`) before it is put into HTML; imported progress files are validated field by field (`clean()`) and limited to 2 MB; stored KI settings are validated too.
+- **No third-party code at runtime**: the only library (Anthropic SDK, for the optional KI tutor) is vendored and pinned in `js/vendor/`.
+- **No referrer** is sent to external sites; the app refuses to run inside another site's frame.
+- **Automatic check on every push** (`.github/workflows/security-check.yml` runs `node tools/check.js`): fails if the CSP or Trusted Types get weaker, if an inline or external script, eval, new Function, document.write, string timers or inline event handlers appear, if the offline cache list is wrong, or if course/lesson/German data is broken. Run it locally before committing: `node tools/check.js`.

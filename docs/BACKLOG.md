@@ -84,3 +84,6 @@ Each run: take the next course below and grow it into a full road: at least 3 Fo
 ## Job market feedback loop (from 2026-12-03)
 - [ ] Monthly: re-count `data/market.js` from the newest analysed job ads (the private job-search repo has the raw data; only aggregated numbers go here, never company names or personal data)
 - [ ] When a new tool shows up as a gap in 3+ ads, add a module for it (candidates now: Slack admin, 1Password, Kandji, VoIP desk phones)
+
+## Rule for every change (from 2026-12-07)
+- Run `node tools/check.js` before every commit; it must print OK. Never add inline scripts, external scripts, eval or inline event handlers, and never weaken the CSP or Trusted Types in index.html. New script files go into index.html (after js/safe.js) AND into the sw.js FILES list.
