@@ -819,6 +819,8 @@ body::before { mix-blend-mode: normal; opacity: .35; will-change: auto; }
 .artbtn { min-height: 76px; border-radius: 22px; border: 0; font-family: var(--display); font-size: 1.7rem; color: #fff; cursor: pointer; transition: transform .12s var(--ease); }
 .artbtn:active { transform: scale(.95); }
 .a-der { background: linear-gradient(135deg, #3b6fd8, #2a4fa3); } .a-die { background: linear-gradient(135deg, #e0567d, #b23a5e); } .a-das { background: linear-gradient(135deg, #8e6cf0, #6a4bc9); }
+.arts.four { grid-template-columns: repeat(2, 1fr); } .pbtn { font-size: 1.35rem; min-height: 64px; } .a-pr4 { background: linear-gradient(135deg, #ff8a45, #d9692a); }
+.psent { display: block; font-size: clamp(1.1rem, 3.6vw, 1.45rem); color: var(--text); line-height: 1.45; } .pgap { color: var(--signal); padding: 0 4px; }
 .gfb2 { text-align: center; min-height: 1.6em; margin-top: 12px; } .gfb2 b { color: var(--signal); }
 .mgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .mtile { position: relative; aspect-ratio: 1 / 1.1; border: 0; padding: 0; background: none; cursor: pointer; perspective: 800px; font: inherit; }

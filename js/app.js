@@ -581,7 +581,8 @@
     { id: "memory", t: "Memory", d: "Flip cards and match German with English.", ic: "cards" },
     { id: "diktat", t: "Hör-Diktat", d: "Listen to a sentence and type what you hear.", ic: "speaker" },
     { id: "verben", t: "Verb-Rennen", d: "Präsens, Präteritum, Perfekt with haben or sein. Go fast.", ic: "play" },
-    { id: "satz", t: "Satz-Baumeister", d: "Build sentences in the right order against the clock.", ic: "grid" }
+    { id: "satz", t: "Satz-Baumeister", d: "Build sentences in the right order against the clock.", ic: "grid" },
+    { id: "praep", t: "Präpositionen-Sprint", d: "60 seconds. im or ins, zum or beim, auf or für? Office sentences, four choices.", ic: "target" }
   ];
   const arcBest = (id) => +(localStorage.getItem("itsa-arc-" + id) || 0);
   function nounPool() {
@@ -677,6 +678,26 @@
         if (ok) { streakN++; score += 10 + Math.min(streakN, 10) * 2; fb.textContent = "Richtig!"; MOTION.pop(q); } else { streakN = 0; fb.innerHTML = `Richtig wäre: <b>${esc(cur.a)}</b>`; MOTION.shake(inp); }
         box.querySelector(".hs").textContent = score; box.querySelector(".hc").textContent = streakN; next(); });
       next(); timer(75, () => { over = true; finish(score, `${n} verbs answered. Watch out for sein in the Perfekt: gehen, fahren, kommen, bleiben, passieren.`); });
+    } else if (id === "praep") {
+      const pool = shuffled(window.PRAEP || []); let i = 0, score = 0, combo = 0, right = 0, over = false; const missed = [];
+      if (!pool.length) return finish(0, "No sentences loaded.");
+      const cls = ["a-der", "a-die", "a-das", "a-pr4"];
+      box.innerHTML = hud(`<span>Combo <b class="hc">x1</b></span>`) + `<div class="tbar"><i></i></div><div class="gq pq"></div><div class="arts four"></div><p class="gfb2 muted"></p>`;
+      const q = box.querySelector(".gq"), btns = box.querySelector(".arts"), fb = box.querySelector(".gfb2");
+      const show = () => {
+        const it = pool[i % pool.length], [pre, post] = it[0].split("___");
+        q.innerHTML = `<span class="psent">${esc(pre)}<b class="pgap">___</b>${esc(post || "")}</span><small>${esc(it[4])}</small>`;
+        btns.innerHTML = shuffled([it[1]].concat(it[2])).map((o, k) => `<button class="artbtn pbtn ${cls[k]}" data-o="${esc(o)}">${esc(o)}</button>`).join("");
+        MOTION.animate(q, [{ transform: "scale(.94)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 200, easing: MOTION.E.spring });
+      };
+      btns.onclick = (e) => {
+        const b = e.target.closest(".pbtn"); if (!b || over) return;
+        const it = pool[i % pool.length], ok = b.dataset.o === it[1];
+        if (ok) { combo++; right++; score += 10 * Math.min(1 + Math.floor(combo / 3), 4); MOTION.pop(b); fb.textContent = ""; }
+        else { combo = 0; MOTION.shake(b); fb.innerHTML = `<b>${esc(it[0].replace("___", it[1]))}</b><br>${esc(it[3])}`; if (missed.length < 3) missed.push(it[3]); }
+        box.querySelector(".hs").textContent = score; box.querySelector(".hc").textContent = "x" + Math.min(1 + Math.floor(combo / 3), 4); i++; show();
+      };
+      show(); timer(60, () => { over = true; finish(score, `${right} of ${i} right. ` + (missed.length ? "Review: " + missed.join(" ") : "Tip: ask Wo? (Dativ) or Wohin? (Akkusativ) for in, an, auf.")); });
     } else if (id === "satz") {
       const pool = shuffled(sentencePool()).slice(0, 6); let i = 0, score = 0; const t0 = Date.now();
       const round = () => {
@@ -711,7 +732,7 @@
         ${next ? `<a class="card task wide cont" href="#/dunit/${esc(next.id)}"><span class="tic">${ICON("play")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Continue</p><h3>${esc(unitById(next.id).level)} Lektion ${next.n}: ${esc(next.title)}</h3><p class="muted small" style="margin:0">${esc(next.goal)}</p></a>` : ""}
         ${WS ? `<a class="card task wide" href="#/wort"><span class="tic">${ICON("list")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Wortschatz</p><h3>${WS.total} words with English and বাংলা</h3><p class="muted small" style="margin:0">Shuffle cards, word list, Play all and your Tagesziel</p></a>` : ""}
         ${window.HOEREN ? `<a class="card task wide" href="#/hoeren"><span class="tic">${ICON("speaker")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Hören</p><h3>${HOEREN.length} calls to the IT hotline</h3><p class="muted small" style="margin:0">Listen, answer, then read: German you will hear at work</p></a>` : ""}
-        <a class="card task wide" href="#/arcade"><span class="tic">${ICON("target")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Deutsch Arcade</p><h3>Play: der/die/das, Memory, Diktat, Verben</h3><p class="muted small" style="margin:0">Fast games, every point is XP</p></a>
+        <a class="card task wide" href="#/arcade"><span class="tic">${ICON("target")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Deutsch Arcade</p><h3>Play: der/die/das, Memory, Diktat, Verben, Präpositionen</h3><p class="muted small" style="margin:0">Fast games, every point is XP</p></a>
         <button class="card task wide" data-open-ki="de" style="text-align:left;font:inherit;cursor:pointer;width:100%"><span class="tic">${ICON("mic")}</span><span class="corner">${ICON("spark")}</span><p class="pl-label">KI-Gesprächspartner</p><h3>Speak and write with corrections</h3><p class="muted small" style="margin:0">Stays at your level, asks you questions, corrects every mistake</p></button>
         <button class="card task wide" data-open-de style="text-align:left;font:inherit;cursor:pointer;width:100%"><span class="tic">${ICON("cards")}</span><span class="corner">${ICON("expand")}</span><p class="pl-label">Flashcards</p><h3>${germanDue().length} cards due today</h3><p class="muted small" style="margin:0">Words from your lessons plus workplace phrases</p></button>
         <a class="card task wide" href="#/handbook"><span class="tic">${ICON("chat")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">At work</p><h3>German phrases for real tickets</h3><p class="muted small" style="margin:0">Every handbook fix has a sentence for the user</p></a>
