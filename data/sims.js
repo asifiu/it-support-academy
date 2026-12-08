@@ -250,15 +250,3 @@ window.SIMS = {
       { from: 0, to: 0, msg: "Sender leaves", note: "If the sender leaves and the OneDrive is deleted, chat files disappear. Team files stay in SharePoint." }
     ], check: ["Where is a file from a team channel stored?", ["In the user's OneDrive", "In the team's SharePoint site", "On the PC"], 1] }
 };
-
-/* Insert each simulation into its modules and lessons, before part 2 ("Go deeper"), or at the end. */
-(function () {
-  Object.entries(window.SIMS).forEach(([id, S]) => (S.place || []).forEach(([kind, where]) => {
-    let blocks = null;
-    if (kind === "lesson") blocks = (window.LESSONS || {})[where];
-    else { const [cid, mid] = where.split("/"); const c = (window.COURSES || []).find((x) => x.id === cid); const m = c && c.modules.find((x) => x.id === mid); blocks = m && m.blocks; }
-    if (!Array.isArray(blocks) || blocks.some((b) => b[0] === "sim" && b[1] === id)) return;
-    const at = blocks.findIndex((b) => b[0] === "part" && b[1] === "2");
-    blocks.splice(at < 0 ? blocks.length : at, 0, ["h", "Simulation: " + S.title], ["sim", id]);
-  }));
-})();
