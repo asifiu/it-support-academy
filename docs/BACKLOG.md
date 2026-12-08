@@ -38,6 +38,9 @@ Each run: take the next course below and grow it into a full road: at least 3 Fo
 - [ ] Wortschatz: grow to 3000 words (B1.2 and B2 topics: health system, environment debate, job interview, contracts); append new topics in a new file, never reorder existing words (progress keys use the position)
 - [x] Listening practice: done 2026-12-07 as "Hören" (data/hoeren.js, js/hoeren.js): 12 IT hotline calls A2 to B2 with questions, transcript and key words. Next: 12 more calls (field visit, phone with HR, on-call night call, vendor support call)
 
+## Simulations in modules (from 2026-12-08, his main wish: "simulation in my learning paths")
+- [ ] Every module of the IT courses gets its own simulation over time (data/sims.js, place [["module","course/module"]]), most important processes first: OSPF neighbour states, STP root election, EtherChannel LACP, DHCP relay, Wi-Fi 802.1X login, VPN IPsec tunnel set-up, Exchange hybrid mail flow, OneDrive sync conflict, Intune app install (IME), BitLocker recovery, LAPS password rotation, Okta SSO, Jira request with approval, Linux boot (systemd), backup and restore, incident to problem to change
+
 ## Reels (animated series, from 2026-12-08)
 - [ ] One new reel per IT-depth run where it fits (data/reels.js, kind "fault" or "cmd", 8 to 12 items, own wording, placed into a lesson or module): next candidates: 10 Active Directory tickets, 12 Linux commands, 10 Intune device problems, 10 printer problems, 12 Cisco show commands, 10 security incidents
 

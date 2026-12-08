@@ -189,6 +189,7 @@
         case "warn": return callout("warn", "alert", "", lead("Watch out:", b[1]));
         case "links": return `<div class="reslinks"><p class="note-h">${ICON("book")} Learn more</p>${links(b[1])}</div>`;
         case "reel": return `<div class="reel" data-reel="${esc(b[1])}"></div>`;
+        case "sim": return `<div class="sim" data-sim="${esc(b[1])}"></div>`;
         case "steps": return `<ol class="steps">${b[1].map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
         case "cmd": return `<div class="cmd"><code>${esc(b[1])}</code><button class="copy" data-copy="${esc(b[1])}">Copy</button><p>${esc(b[2])}</p></div>`;
         case "sum": return callout("sum", "list", "", `<p class="note-h">Key takeaways</p><ul>${b[1].map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`);
@@ -247,6 +248,7 @@
       if (st.after) st.after(art);
       art.querySelectorAll("svg.diagram").forEach((g) => MOTION.draw(g));
       if (window.REEL) REEL.enhance(art);
+      if (window.SIM) SIM.enhance(art);
       if (dir) {
         MOTION.step(art, dir);
         const top = host.getBoundingClientRect().top + scrollY - 80;
@@ -1358,6 +1360,7 @@
     view.innerHTML = v.apply(null, args);
     if (v.after) v.after.apply(null, args);
     if (window.REEL) REEL.enhance(view);
+    if (window.SIM) SIM.enhance(view);
     const depth = parts.filter(Boolean).length + (["track", "course", "module", "dunit", "game", "cli", "day", "quiz", "wcards", "wlist", "wday", "hdlg"].includes(name) ? 1 : 0);
     MOTION.push(view, prevDepth == null ? 0 : depth > prevDepth ? 1 : depth < prevDepth ? -1 : 0); prevDepth = depth;
     view.querySelectorAll("svg.diagram").forEach((g) => MOTION.draw(g));

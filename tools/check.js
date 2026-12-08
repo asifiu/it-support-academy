@@ -74,6 +74,7 @@ const linkOk = (u) => {
 };
 const blocks = (bl, where) => bl.forEach((b) => {
   if (b[0] === "reel" && !(W.REELS || {})[b[1]]) fail(`${where}: reel "${b[1]}" does not exist`);
+  if (b[0] === "sim" && !(W.SIMS || {})[b[1]]) fail(`${where}: simulation "${b[1]}" does not exist`);
   if (b[0] === "svg" && !(W.DIAGRAMS || {})[b[1]]) fail(`${where}: diagram "${b[1]}" does not exist`);
   if (b[0] === "links") b[1].forEach(([, u]) => { if (!linkOk(u)) fail(`${where}: dead in-app link ${u}`); });
 });
@@ -83,6 +84,14 @@ C.forEach((c) => c.modules.forEach((m) => { blocks(m.blocks, `${c.id}/${m.id}`);
   if (d.order && d.order.join(" ") !== d.a) fail(`German ${u.id} drill ${i + 1}: word order does not build the answer`);
   if (d.gap !== undefined && (!d.gap.includes("___") || !d.a)) fail(`German ${u.id} drill ${i + 1}: gap drill incomplete`);
 })));
+Object.entries(W.SIMS || {}).forEach(([id, s]) => {
+  s.steps.forEach((st, i) => { if (!(st.from >= 0 && st.from < s.actors.length && st.to >= 0 && st.to < s.actors.length)) fail(`simulation ${id} step ${i + 1}: actor index out of range`); });
+  if (s.check && !(s.check[2] >= 0 && s.check[2] < s.check[1].length)) fail(`simulation ${id}: check answer index out of range`);
+  (s.place || []).forEach(([kind, where]) => {
+    const ok = kind === "lesson" ? !!L[where] : (() => { const [c, m] = where.split("/"); const co = C.find((x) => x.id === c); return !!(co && co.modules.some((x) => x.id === m)); })();
+    if (!ok) fail(`simulation ${id}: place ${kind} ${where} does not exist`);
+  });
+});
 if (W.MARKET) [...W.MARKET.demand.map((d) => d[2]), ...W.MARKET.gaps.map((g) => g[2]), ...W.MARKET.cases.map((c) => c[1])].forEach((u) => { if (!linkOk(u)) fail(`market: dead in-app link ${u}`); });
 
 if (problems.length) { console.error(`FAILED: ${problems.length} problem(s)\n- ` + problems.join("\n- ")); process.exit(1); }

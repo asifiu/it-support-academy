@@ -1041,3 +1041,28 @@ ol.steps.rl-playing li.rl-now { opacity: 1; transform: translateX(4px); color: v
 ol.steps.rl-playing li.rl-now::marker { color: var(--signal); }
 tr.rl-row { opacity: 0; } tr.rl-row.rl-in { animation: rlUp .45s ease both; }
 @media (prefers-reduced-motion: reduce) { .rl-detail > *, .rl-sdf dd, tr.rl-row.rl-in { animation: none !important; } .rl-pkt { animation: none; } tr.rl-row { opacity: 1; } }
+
+/* ---------- Simulations (js/sim.js) ---------- */
+.sim { margin: 18px 0; }
+.sm-card { border-radius: 18px; border: 1px solid var(--edge-hi); background: linear-gradient(180deg, #17181b, #111214); padding: 16px; box-shadow: var(--lift); }
+.sm-tag { font-size: .7rem; color: var(--signal); } .sm-title { font-family: var(--display); font-size: 1.25rem; margin: 2px 0; } .sm-sub { color: var(--text-2); font-size: .9rem; margin: 0 0 10px; }
+.sm-stage { position: relative; padding: 46px 0 6px; border-radius: 12px; background: rgba(0,0,0,.25); border: 1px solid var(--edge); overflow: hidden; }
+.sm-actors { display: flex; justify-content: space-between; gap: 8px; padding: 0 10px; }
+.sm-actor { display: flex; flex-direction: column; align-items: center; flex: 1; min-width: 0; }
+.sm-box { display: block; width: 100%; max-width: 160px; text-align: center; font-size: .84rem; padding: 10px 6px; border-radius: 10px; border: 1px solid var(--edge-hi); background: #1c1d20; transition: border-color .3s, box-shadow .3s; overflow-wrap: anywhere; }
+.sm-actor.act .sm-box { border-color: var(--signal); box-shadow: 0 0 0 1px rgba(255,107,26,.35), 0 0 16px rgba(255,107,26,.2); }
+.sm-st { min-height: 1.3em; margin-top: 6px; font-size: .72rem; color: var(--warn); text-align: center; overflow-wrap: anywhere; }
+.sm-lane { position: absolute; left: 0; right: 0; top: 12px; height: 26px; }
+.sm-lane::before { content: ""; position: absolute; left: 16px; right: 16px; top: 12px; border-top: 1px dashed var(--edge-hi); }
+.sm-msg { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: .78rem; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--signal); color: var(--on-signal); box-shadow: 0 0 12px rgba(255,107,26,.45); max-width: 70%; overflow: hidden; text-overflow: ellipsis; }
+.sm-msg.self { background: #2a2b2f; color: var(--text); border: 1px solid var(--signal); box-shadow: none; }
+.sm-msg.bad { background: var(--bad); color: #1a0606; box-shadow: 0 0 12px rgba(255,122,122,.5); } .sm-msg.bad.stopped::after { content: " \2715"; }
+.sm-note { margin: 12px 0 8px; min-height: 3.2em; font-size: 1rem; line-height: 1.5; } .sm-n { display: block; font-size: .72rem; color: var(--text-3); font-weight: 500; }
+.sm-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .sm-bar .btn { margin: 0; }
+.sm-speed { font-size: .85rem; color: var(--text-2); margin-left: auto; } .sm-speed select { display: inline-block; width: auto; min-height: 34px; margin-left: 4px; }
+.sm-seg { display: flex; gap: 3px; margin: 10px 0 6px; } .sm-seg i { flex: 1; height: 3px; border-radius: 2px; background: var(--glass-3); transition: background .3s; } .sm-seg i.on { background: var(--signal); }
+.sm-steps { margin: 6px 0 0; padding-left: 22px; font-size: .88rem; } .sm-steps li { padding: 3px 6px; border-radius: 6px; cursor: pointer; opacity: .6; } .sm-steps li.done { opacity: .85; } .sm-steps li.now { opacity: 1; background: rgba(255,107,26,.12); }
+.sm-check { margin-top: 12px; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,107,26,.35); background: rgba(255,107,26,.06); } .sm-check p { margin: 0 0 8px; }
+.sm-opts { display: grid; gap: 6px; } .sm-opt { text-align: left; font: inherit; color: var(--text); background: var(--glass); border: 1px solid var(--edge-hi); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.sm-opt.right { border-color: var(--signal); background: rgba(255,107,26,.18); } .sm-opt.wrong { border-color: var(--bad); background: var(--bad-tint); } .sm-opt:disabled { cursor: default; }
+@media (max-width: 560px) { .sm-box { font-size: .72rem; padding: 8px 4px; } .sm-msg { font-size: .7rem; } .sm-speed { margin-left: 0; } }
