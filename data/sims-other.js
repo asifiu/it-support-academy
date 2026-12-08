@@ -343,5 +343,25 @@ Object.assign(window.SIMS = window.SIMS || {}, {
     [2, 3, "Technical + team fit", "Real examples from your lab and work."],
     [3, 4, "Offer", "Contract, salary, probation.", { 4: "Offer received" }],
     [0, 0, "No answer in 2 weeks?", "Follow up politely once."]
-  ], c: ["A good structure for a case study answer?", ["Clarify, quick win, diagnose, fix, prevent", "Talk about salary", "Ask for the answer"], 0] }
+  ], c: ["A good structure for a case study answer?", ["Clarify, quick win, diagnose, fix, prevent", "Talk about salary", "Ask for the answer"], 0] },
+
+  contractlife: { t: "A contract from offer to Zeugnis", s: "Probation, notice and the reference letter", a: ["You", "Employer (HR)", "Contract"], p: "jobsearch/contract", st: [
+    [1, 0, "Offer + draft contract", "HR sends the draft. Ask for it by email first so you can read it calmly.", { 2: "Draft" }],
+    [0, 1, "Questions before signing", "On-call pay, overtime, Tarifvertrag: asked in writing, answered in writing."],
+    [0, 2, "Signed, 6 months probation", "During probation either side can end the job with two weeks notice.", { 2: "Probezeit" }],
+    [0, 2, "Probation passed", "Now four weeks to the 15th or end of month, longer for the employer after years.", { 2: "Unbefristet" }],
+    [0, 1, "Notice by email", "An email Kündigung is not valid: the law needs a signed paper letter.", { 1: "Not valid" }, true],
+    [0, 1, "Signed paper letter", "Delivered and the date noted. The notice period starts on receipt.", { 1: "Received" }],
+    [1, 0, "Qualified Zeugnis", "You asked for the qualified version that rates performance and behaviour.", { 0: "Zeugnis in hand" }]
+  ], c: ["Which resignation is valid in Germany?", ["An email with a PDF", "A signed paper letter", "A Teams message"], 1] },
+
+  salaryanswer: { t: "Answering the salary question", s: "From research to one clear number", a: ["You", "Entgeltatlas + ads", "Recruiter", "Tax calculator"], p: "jobsearch/salary", st: [
+    [0, 1, "Research", "Median for the job title in your state, plus three ads with ranges for your city.", { 0: "Data collected" }],
+    [0, 0, "Decide the range", "Minimum, target and top value, as yearly gross.", { 0: "Target set" }],
+    [0, 3, "Check the net", "The official calculator shows tax for that gross amount and tax class."],
+    [2, 0, "Your expectation?", "Asked in the recruiter call, or as a form field."],
+    [0, 2, "Whatever you offer", "No number gives away your position and sounds unprepared.", null, true],
+    [0, 2, "One yearly gross range", "Target at the lower end, then stop talking.", { 2: "Within budget" }],
+    [0, 2, "Training budget?", "If the salary is fixed, ask about certificates, home office or a review after probation."]
+  ], c: ["Which answer is best for the salary question?", ["Net per month", "A researched yearly gross range", "Whatever you offer"], 1] }
 });

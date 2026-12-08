@@ -7,10 +7,15 @@
      marital status and religion not needed, explain gaps in the letter or interview.
    - The General Equal Treatment Act (AGG, 2006) is why a photo cannot be demanded; career services and the BA
      disagree on how much it still matters, so the module says both and tells the learner to follow the ad.
+   Part 2 (2026-12-08): the employment contract (probation, notice, fixed term, working time, Zeugnis) and salary.
+   Checked 2026-12-08 on gesetze-im-internet.de: BGB 622 (notice, probation two weeks for at most six months),
+   BGB 623 (written form for notice), TzBfG 14 (2 years, 3 extensions, written form), ArbZG 3/4/5, BUrlG 3,
+   GewO 109 (Zeugnis, electronic form with consent), NachwG 2 (text form since 2025). Minimum wage 13.90 EUR (2026)
+   and 14.60 EUR (2027) on bundesregierung.de. No salary figures are given: the learner looks them up.
    Hiring process steps come from data/market.js (75 analysed ads, aggregated). No personal data. */
 window.COURSES = (window.COURSES || []).concat([
-{ id: "jobsearch", title: "Job search in Germany", icon: "trophy", level: "Beginner", hours: 6,
-  short: "How IT support and sysadmin jobs in Germany are really found and won: job boards and alerts, the German CV, the cover letter and application forms, and every step of the interview process up to the trial day. Each module ends with a hands-on task you do for your own search.",
+{ id: "jobsearch", title: "Job search in Germany", icon: "trophy", level: "Beginner", hours: 9,
+  short: "How IT support and sysadmin jobs in Germany are really found and won: job boards and alerts, the German CV, the cover letter and application forms, every step of the interview process up to the trial day, the employment contract and the salary question. Each module ends with a hands-on task you do for your own search.",
   cert: "No exam: the result is a finished CV, a letter template, a job tracker and a practised interview",
   res: [
     ["Bundesagentur für Arbeit: Jobsuche", "https://www.arbeitsagentur.de/jobsuche/"],
@@ -22,7 +27,14 @@ window.COURSES = (window.COURSES || []).concat([
     ["GermanTechJobs", "https://germantechjobs.de/"],
     ["StepStone", "https://www.stepstone.de/"],
     ["LinkedIn Jobs", "https://www.linkedin.com/jobs/"],
-    ["XING Jobs", "https://www.xing.com/jobs"]
+    ["XING Jobs", "https://www.xing.com/jobs"],
+    ["Entgeltatlas (Bundesagentur für Arbeit)", "https://web.arbeitsagentur.de/entgeltatlas/"],
+    ["Official tax calculator (Bundesministerium der Finanzen)", "https://www.bmf-steuerrechner.de/"],
+    ["BGB section 622: notice periods", "https://www.gesetze-im-internet.de/bgb/__622.html"],
+    ["GewO section 109: the Zeugnis", "https://www.gesetze-im-internet.de/gewo/__109.html"],
+    ["TzBfG section 14: fixed-term contracts", "https://www.gesetze-im-internet.de/tzbfg/__14.html"],
+    ["Make it in Germany: the work contract", "https://www.make-it-in-germany.com/en/working-in-germany/work-contract"],
+    ["Bundesregierung: minimum wage 2026", "https://www.bundesregierung.de/breg-de/aktuelles/mindestlohn-steigt-2391010"]
   ],
   modules: [
 
@@ -260,7 +272,160 @@ window.COURSES = (window.COURSES || []).concat([
     ["You do not know the answer to a technical question. What is best?", ["Guess confidently", "Say you do not know and explain how you would find out", "Change the subject", "Say it is not important"], 1],
     ["What is the first step in a case study?", ["Start with the details", "Repeat the task and ask a clarifying question", "Ask about salary", "Draw a network diagram"], 1],
     ["What does a team mainly watch on a trial day (Probetag)?", ["How fast you type", "How you work: asking, noting, documenting", "Your clothes", "Your certificates"], 1]
+  ] },
+
+  { id: "contract", title: "The employment contract (Arbeitsvertrag), probation and the reference letter", level: "Foundation", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "An offer is not a job until the contract is signed. In Germany the contract, a few short laws and sometimes a collective agreement (Tarifvertrag) together decide your notice period, holidays, working time and what happens when you leave. Read every contract before you sign it, slowly, with this module open."],
+    ["h", "What a German IT contract usually contains"],
+    ["parts", [
+      ["Tätigkeit / Position", "Job title and tasks. Check it matches the ad, for example 'IT-Support Specialist', not 'Mitarbeiter Verwaltung'."],
+      ["Beginn, Befristung", "Start date, and whether the contract is permanent (unbefristet) or fixed-term (befristet)."],
+      ["Probezeit", "Probation period, at most six months by law, with a short notice period."],
+      ["Arbeitszeit", "Hours per week, core times, home office days, on-call duty (Rufbereitschaft)."],
+      ["Vergütung", "Gross salary per year or month, number of payments (12 or 13), bonuses, overtime rule."],
+      ["Urlaub", "Holiday days per year."],
+      ["Kündigungsfristen", "Notice periods after probation."],
+      ["Nebentätigkeit, Verschwiegenheit", "Rules for side jobs and confidentiality."],
+      ["Tarifvertrag / Betriebsvereinbarung", "A line that a collective or company agreement applies. It can change the rules above, often in your favour."]
+    ]],
+    ["eg", "Think of the contract like a service level agreement. The law sets the minimum service level, the Tarifvertrag can raise it for a whole sector, and your own contract adds the details. When two of them disagree, the rule that protects the employee usually wins."],
+    ["part", "2", "Go deeper"],
+    ["h", "Probezeit: the first months"],
+    ["p", "During an agreed probation period of at most six months, both sides can end the contract with two weeks' notice (BGB section 622, paragraph 3). No reason is needed. Use this time to show how you work: reliable, documented, asking good questions."],
+    ["h", "Notice periods after probation"],
+    ["steps", [
+      "The basic notice period is four weeks, to the 15th or to the end of a calendar month (BGB section 622, paragraph 1)",
+      "If the employer gives notice, the period grows with the years you worked there: one month after two years, two months after five years, up to seven months after 20 years, always to the end of a month",
+      "Your contract or a Tarifvertrag can set other periods. Many IT contracts use the same longer period for both sides",
+      "A notice (Kündigung) is only valid on paper with a handwritten signature (BGB section 623). Email, PDF or a chat message is not enough, in both directions",
+      "Write the date the letter arrived. The notice period starts when the other side receives it"
+    ]],
+    ["warn", "If you get a Kündigung you do not accept, there are short legal deadlines (usually three weeks to go to the labour court). Get advice fast from a lawyer, a trade union or a counselling service. This module explains the basics; it is not legal advice."],
+    ["h", "Fixed-term contracts (befristet)"],
+    ["p", "A contract can be fixed-term without a reason for up to two years, with at most three extensions inside those two years, and only if you never worked for that employer before (TzBfG section 14, paragraph 2). The fixed term must be agreed in writing, signed on paper, before you start (paragraph 4). Fixed-term first contracts are common in IT service providers and public bodies; ask what usually happens at the end."],
+    ["h", "Working time, breaks and holidays"],
+    ["parts", [
+      ["8 hours a day", "The normal maximum per working day; up to 10 hours if the average over six months stays at 8 (ArbZG section 3)."],
+      ["Breaks", "At least 30 minutes after more than 6 hours, 45 minutes after more than 9 hours; can be split into blocks of at least 15 minutes (ArbZG section 4)."],
+      ["Rest", "At least 11 hours without work between two working days (ArbZG section 5). A late patch night means a later start next day."],
+      ["Holidays", "At least 24 working days by law (BUrlG section 3), counted on a six-day week. On a five-day week that is 20 days. Many contracts give more."],
+      ["Minimum wage", "13.90 EUR gross per hour since 1 January 2026, 14.60 EUR from 1 January 2027 (Bundesregierung)."]
+    ]],
+    ["h", "Clauses to read twice"],
+    ["steps", [
+      "Overtime: 'Überstunden sind mit dem Gehalt abgegolten' means overtime is included in the salary. Ask how much overtime is normal in the team",
+      "On-call duty: how many weeks a year, how it is paid, and how fast you must react",
+      "Travel and on-site work: how often, and whether a driving licence or company car is expected",
+      "Certificates and training: who pays, and whether you must pay it back if you leave early (Rückzahlungsklausel)",
+      "Equipment and home office: which laptop and phone, which days at home",
+      "Any line you do not understand: ask HR in writing before you sign. A good employer is happy to explain"
+    ]],
+    ["tip", "Since 1 January 2025 the employer may send the main terms of the job (Nachweisgesetz) in text form, for example as an email you can save and print. A fixed-term clause still needs a signed paper contract."],
+    ["h", "The reference letter (Arbeitszeugnis)"],
+    ["p", "When a job ends you have a legal right to a written reference (GewO section 109). The simple one (einfaches Zeugnis) only states the job and how long you did it. You can ask for a qualified one (qualifiziertes Zeugnis) that also rates your work and behaviour. Always ask for the qualified one. With your consent it can be issued in electronic form."],
+    ["p", "The law says a Zeugnis must be clear and must not hide a second meaning. In practice German references still use a graded style, and readers know it. Learn to read the main line about performance:"],
+    ["parts", [
+      ["'stets zu unserer vollsten Zufriedenheit'", "very good"],
+      ["'stets zu unserer vollen Zufriedenheit'", "good"],
+      ["'zu unserer vollen Zufriedenheit'", "satisfactory"],
+      ["'zu unserer Zufriedenheit'", "only sufficient"],
+      ["'hat sich bemüht'", "a warning sign: tried, but did not succeed"]
+    ]],
+    ["tip", "Ask for an interim reference (Zwischenzeugnis) when your manager changes or your role changes. It is much easier to get a good text while people still remember your work. Keep a list of your results (tickets closed, projects, documentation written) and offer it to your manager as input."],
+    ["h", "German phrases for contract questions"],
+    ["parts", [
+      ["Könnten Sie mir den Vertrag vorab per E-Mail schicken? Ich möchte ihn in Ruhe lesen.", "Could you send me the contract by email first? I would like to read it calmly."],
+      ["Wie wird die Rufbereitschaft geregelt und vergütet?", "How is on-call duty organised and paid?"],
+      ["Gilt ein Tarifvertrag oder eine Betriebsvereinbarung?", "Does a collective or company agreement apply?"],
+      ["Wie viele Überstunden sind im Team üblich?", "How much overtime is usual in the team?"],
+      ["Ich hätte gern ein qualifiziertes Zwischenzeugnis.", "I would like a qualified interim reference."]
+    ]],
+    ["sum", ["Probation: at most six months, two weeks' notice", "After probation: four weeks to the 15th or end of month, longer for the employer over time", "Kündigung only on signed paper", "Fixed term without reason: up to two years, signed before the start", "8 hours, breaks, 11 hours rest, at least 20 holiday days on a five-day week", "Always ask for a qualified Zeugnis"]],
+    ["part", "3", "Practice"],
+    ["steps", [
+      "Find a sample IT contract or your next offer and mark the nine parts from the table in Go deeper",
+      "Calculate: you sign a notice on 3 March during probation. When is your last day? Then the same after probation with four weeks to the 15th or end of month",
+      "Write three questions you would send HR before signing, one of them in German",
+      "Read the sample line 'Herr X erledigte seine Aufgaben stets zu unserer vollen Zufriedenheit' and say which grade it means",
+      "Start a results list for your future Zeugnis in your tracker: one line per week"
+    ]],
+    ["links", [["Interview questions", "#/interview"], ["The interview process", "#/module/jobsearch/process"], ["Wortschatz", "#/wort"]]],
+    ["done", ["I can name the nine parts of a German IT contract", "I know probation and notice periods by heart", "I know a Kündigung must be signed on paper", "I can read the performance line in a Zeugnis", "I have three questions ready for HR"]]
+  ], quiz: [
+    ["What is the longest probation period that gets the short two-week notice by law?", ["Three months", "Six months", "Twelve months", "There is no limit"], 1],
+    ["You want to resign after probation. Which form is valid?", ["An email to HR", "A WhatsApp message to the manager", "A signed paper letter", "A phone call"], 2],
+    ["A fixed-term contract without a reason can last at most ...", ["six months", "one year", "two years, with up to three extensions", "five years"], 2],
+    ["How many holiday days does the law give at least on a five-day week?", ["15", "20", "25", "30"], 1],
+    ["Which Zeugnis line means 'very good'?", ["zu unserer Zufriedenheit", "hat sich bemüht", "stets zu unserer vollsten Zufriedenheit", "zu unserer vollen Zufriedenheit"], 2]
+  ] },
+
+  { id: "salary", title: "Salary: research it, name it, read the payslip", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Almost every German application form asks for your salary expectation, and the recruiter call asks again. A number that is too low costs you money for years; a number far too high can end the process. Good answers come from research with real data, not from guessing on the phone."],
+    ["h", "Four words you must know"],
+    ["parts", [
+      ["Bruttojahresgehalt", "Gross salary per year, before tax and social insurance. This is the number Germans talk about in interviews."],
+      ["Netto", "What arrives in your bank account each month."],
+      ["12 oder 13 Gehälter", "Some employers pay a 13th salary or holiday and Christmas money. Compare yearly totals, not monthly numbers."],
+      ["Tarifgehalt", "A salary set by a collective agreement, for example in the public sector. The tables are public."]
+    ]],
+    ["eg", "Salary research is like troubleshooting with logs: one source is a hint, three sources that agree are evidence. You would not close a ticket on one log line, so do not pick a salary from one website."],
+    ["part", "2", "Go deeper"],
+    ["h", "Where real salary data comes from"],
+    ["parts", [
+      ["Entgeltatlas (Bundesagentur für Arbeit)", "Median gross monthly pay by occupation, from social insurance data of full-time employees. You can filter by federal state, age group, gender and company size. The most reliable free source."],
+      ["Ads with a salary range", "More and more ads state a range. Save them in your tracker: they are real offers for your city."],
+      ["Tariff tables", "Public sector (TVöD, TV-L) and some industries publish their pay grades. IT support jobs at universities, cities and hospitals are often paid this way."],
+      ["Salary portals", "Self-reported by users. Useful for a rough idea, but numbers differ between portals. Never use them alone."]
+    ]],
+    ["steps", [
+      "Open the Entgeltatlas, search your job title (for example IT-Systemadministrator or Fachinformatiker) and note the median for your federal state",
+      "Collect three to five ranges from current ads for the same role and city",
+      "Adjust: big city or small town, large company or small IT service provider, on-call duty, English-speaking team",
+      "Decide your range: your minimum, your target, and a top value you can explain",
+      "Write all of it in your tracker, with the date and source"
+    ]],
+    ["warn", "A median from the Entgeltatlas is the middle of everyone in that job, including people with ten years of experience. As a career changer, a realistic first offer is often below the median. Know this, but do not start far below it in your answer."],
+    ["h", "Answering the salary question"],
+    ["p", "Give one number or a narrow range, as a yearly gross amount. Put your target at the lower end of the range, not your minimum. Then stop talking."],
+    ["parts", [
+      ["Meine Gehaltsvorstellung liegt bei ... Euro brutto im Jahr.", "My salary expectation is ... euros gross per year."],
+      ["Je nach Aufgaben und Zusatzleistungen zwischen ... und ... Euro.", "Depending on the tasks and benefits, between ... and ... euros."],
+      ["Ist eine Rufbereitschaft darin enthalten, oder wird sie extra vergütet?", "Is on-call duty included, or paid extra?"],
+      ["Gibt es ein Budget für Weiterbildung und Zertifizierungen?", "Is there a budget for training and certifications?"]
+    ]],
+    ["tip", "If the salary cannot move, ask about other benefits: a training budget for certificates, more home office days, a public transport ticket (Jobticket or Deutschlandticket subsidy), more holidays, or a salary review after probation written into the contract."],
+    ["h", "From gross to net: the payslip (Gehaltsabrechnung)"],
+    ["parts", [
+      ["Lohnsteuer", "Income tax, taken by the employer. The amount depends on your tax class (Steuerklasse) and income."],
+      ["Solidaritätszuschlag", "An extra tax that most employees no longer pay; it only applies to higher incomes."],
+      ["Kirchensteuer", "Only if you are registered as a member of a church that collects it."],
+      ["Rentenversicherung", "Pension insurance; you and the employer each pay half."],
+      ["Krankenversicherung", "Health insurance; also shared, plus an extra rate set by your health insurer."],
+      ["Pflegeversicherung", "Long-term care insurance; people without children pay a little more."],
+      ["Arbeitslosenversicherung", "Unemployment insurance; shared."]
+    ]],
+    ["p", "Together the four social insurances take roughly one fifth of the gross salary from the employee side, and then income tax comes on top. Use the official tax calculator of the Federal Ministry of Finance to see the tax for a given gross amount and tax class, instead of guessing."],
+    ["sum", ["Talk in yearly gross", "Research with three sources: Entgeltatlas, ads with ranges, tariff tables", "One number or a narrow range, then stop", "Ask about on-call pay and the training budget", "Net is gross minus tax and four social insurances"]],
+    ["part", "3", "Practice"],
+    ["steps", [
+      "Look up the Entgeltatlas median for two IT support or sysadmin job titles in your federal state and write them in your tracker",
+      "Save three current ads for your city that state a salary range",
+      "Write your minimum, target and top value, and one sentence why",
+      "Say your salary answer out loud in English and in German until it takes under 15 seconds",
+      "Enter your target gross amount in the official tax calculator and note the monthly tax"
+    ]],
+    ["links", [["Interview questions", "#/interview"], ["What employers ask for", "#/market"], ["Contract, probation and reference", "#/module/jobsearch/contract"]]],
+    ["done", ["I have Entgeltatlas numbers for my job titles", "I have three ads with real ranges", "I have a researched minimum, target and top value", "I can say my salary answer in both languages"]]
+  ], quiz: [
+    ["Which salary number do German interviewers usually mean?", ["Net per month", "Gross per year", "Net per year", "Gross per hour"], 1],
+    ["Why is the Entgeltatlas more reliable than a salary portal?", ["It is newer", "It uses social insurance data, not self-reported numbers", "It shows only high salaries", "It is in English"], 1],
+    ["How should you answer the salary question?", ["Say 'whatever you offer'", "One number or a narrow yearly gross range, then stop", "Ask them to name a number first, always", "Give your current net salary"], 1],
+    ["Which item is NOT a social insurance on the payslip?", ["Rentenversicherung", "Krankenversicherung", "Lohnsteuer", "Arbeitslosenversicherung"], 2],
+    ["The salary cannot go higher. What is a sensible next question?", ["Ask for a company car", "Ask about a training budget and a salary review after probation", "Withdraw immediately", "Ask for cash payments"], 1]
   ] }
+
 
   ]
 }
