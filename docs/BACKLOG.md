@@ -41,7 +41,8 @@ Each run: take the next course below and grow it into a full road: at least 3 Fo
 ## Simulations in modules (from 2026-12-08, his main wish: "simulation in my learning paths")
 - [x] Every module has a simulation: done 2026-12-08 (171 simulations across all 182 modules; compact format in data/sims-net.js, sims-ms.js, sims-dev.js, sims-other.js, placed by data/sims-place.js)
 - [ ] Every NEW module gets a simulation when it is written (tools/check.js could warn on modules without one)
-- [ ] Second simulations for the most important modules (OSPF, Kerberos, Conditional Access, Autopilot, DNS) showing a failure case step by step
+- [x] Failure-case simulations ("When it fails: ...", `data/sims-fail.js`, ids `f_*`): 37 simulations in 64 important modules (OSPF MTU, Kerberos skew, duplicate SPN, Conditional Access 53000, Autopilot profile, DNS, APIPA, rogue DHCP, SPF permerror, APNs expiry, FileVault without key, leaver sessions, failed change and more)
+- [ ] More failure cases for the remaining modules (one per new module the daily job writes)
 
 ## Reels (animated series, from 2026-12-08)
 - [ ] One new reel per IT-depth run where it fits (data/reels.js, kind "fault" or "cmd", 8 to 12 items, own wording, placed into a lesson or module): next candidates: 10 Active Directory tickets, 12 Linux commands, 10 Intune device problems, 10 printer problems, 12 Cisco show commands, 10 security incidents
