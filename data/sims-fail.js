@@ -347,5 +347,35 @@ Object.assign(window.SIMS = window.SIMS || {}, {
     [3, 3, "Monday: no VPN for 200 people", "A major incident is opened.", { 3: "No VPN" }, true],
     [0, 2, "Boot previous partition", "The old image was still on the device. After 3 hours the cluster is back.", { 2: "Old version" }],
     [1, 1, "Post-implementation review", "New rule: no approval without a tested rollback and one node at a time."]
-  ], c: ["What must every normal change include before approval?", ["A press release", "A tested rollback plan", "The CEO's signature"], 1] }
+  ], c: ["What must every normal change include before approval?", ["A press release", "A tested rollback plan", "The CEO's signature"], 1] },
+
+  /* ---------- Workplace tools (market gaps: Okta, meeting rooms, asset management) ---------- */
+  f_oktacert: { t: "When it fails: SSO breaks after a certificate change", s: "Okta signs with a new certificate the app does not trust yet", a: ["User", "Okta", "SaaS app (SP)", "Admin"], p: "workplace/okta", st: [
+    [3, 1, "Generate New Certificate, Activate", "Okta reminded the admin that the app's SAML signing certificate expires soon. The admin creates a new one on the app's Sign On tab and activates it at 10:00, but does not upload it to the app first.", { 1: "Signs with new cert" }, true],
+    [0, 1, "Click the app tile", "Okta checks the assignment as usual and builds a SAML response.", { 0: "Signed in to Okta" }],
+    [1, 2, "SAML response (new signature)", "The browser posts the signed response to the app. The app still holds only the old certificate, so the signature check fails.", { 2: "Signature invalid" }, true],
+    [2, 0, "Error: SSO failed", "Every user of this app gets an error page. Okta itself works, so tickets say 'only the HR tool is broken'.", { 0: "Locked out of app" }, true],
+    [3, 3, "Compare: what changed at 10:00?", "Okta's System Log shows the SSO events as normal, so the break is on the app side. The admin's own change log points at the new certificate."],
+    [3, 2, "Upload new certificate to the app", "The admin downloads the new certificate (or metadata) from the Sign On tab and uploads it in the app's SSO settings. Next time: update the app first, then activate, in a maintenance window if the app holds only one certificate.", { 2: "Trusts new cert" }],
+    [0, 2, "Click the app tile again", "The signature now matches. Users sign in.", { 0: "Working", 2: "SSO OK" }]
+  ], c: ["You activated a new SAML signing certificate in Okta and nobody can sign in to the app. What was missed?", ["The users need new passwords", "The app (service provider) was not given the new certificate before activation", "Okta Verify must be reinstalled"], 1] },
+
+  f_roompwd: { t: "When it fails: the meeting room signs itself out", s: "The room's resource account password expired", a: ["Room console", "Entra ID", "Teams admin", "Meeting organiser"], p: "workplace/rooms", st: [
+    [0, 1, "Sign in as room-3og@...", "The Teams Rooms device signs in with its resource account. The tenant's password policy lets passwords expire, and nobody excluded room accounts.", { 1: "Password expired" }, true],
+    [1, 0, "Sign-in interrupted: password expired", "The device cannot change a password by itself. The console shows a sign-in error and the room calendar disappears.", { 0: "Signed out" }, true],
+    [3, 0, "Meeting in 5 minutes: no join button", "The organiser calls the service desk: 'the room is broken'.", { 3: "Waiting" }, true],
+    [2, 1, "Check sign-in logs for the room account", "Entra ID sign-in logs show the interrupted sign-ins with the expired password. On the device, Event Viewer (Microsoft Entra ID, Operational) shows event 1098 with AADSTS50055."],
+    [2, 1, "Reset password, then never-expire", "The admin resets the password and runs Update-MgUser -UserId room-3og@... -PasswordPolicies DisablePasswordExpiration. Microsoft requires 'password never expires' for shared Teams devices; if policy forbids it, make an exception for these accounts.", { 1: "No expiry" }],
+    [2, 0, "Enter new password in Settings", "Someone signs in to the device's admin Settings on site and enters the new password. The room signs in again.", { 0: "Signed in" }],
+    [3, 0, "Join", "The meeting starts. The fix is added to the room runbook, so the next room account is created correctly.", { 3: "In meeting" }]
+  ], c: ["A Teams Room shows a sign-in error and the logs say the password expired. What stops it from happening again?", ["Restart the room every Monday", "Reset the password and set the resource account so its password never expires", "Give the room account MFA with an authenticator app"], 1] },
+
+  f_assetghost: { t: "When it fails: the laptop that was never checked in", s: "Returned at reception, still 'deployed' to a leaver", a: ["Leaver", "Reception", "Snipe-IT", "IT"], p: "workplace/assets", st: [
+    [0, 1, "Hands back laptop LT-0412 on the last day", "Reception puts it in a cupboard. Nobody opens a ticket and nobody checks it in.", { 1: "Laptop in cupboard" }, true],
+    [2, 2, "LT-0412: Deployed to leaver", "Snipe-IT still shows the laptop checked out to a person who no longer works here. The record says one thing, the real world another.", { 2: "Wrong record" }, true],
+    [3, 2, "New hire Monday: any laptop Ready to Deploy?", "IT searches for a free laptop, finds none in the system and orders a new one. Money and a week are lost.", { 3: "Order placed" }, true],
+    [3, 2, "Quarterly audit: scan every tag", "During the audit IT scans the cupboard. LT-0412 turns up, still listed as deployed. The audit is what shows the gap."],
+    [3, 2, "Check in LT-0412, status Pending", "IT checks it in (status Pending until it is wiped and tested), wipes it with the MDM, tests it, then sets it to Ready to Deploy.", { 2: "Record correct" }],
+    [3, 3, "Offboarding ticket gets a return task", "New rule: the offboarding ticket has a task 'device returned and checked in in Snipe-IT', and devices go back only to IT, not to reception.", { 3: "Process fixed" }]
+  ], c: ["Snipe-IT says a laptop belongs to someone who left months ago, but it is in a cupboard. What fixes the process, not only the record?", ["Buy more laptops", "Make device return and check-in a task in the offboarding ticket and audit regularly", "Delete the asset record"], 1] }
 });

@@ -5,7 +5,8 @@
    - any app script uses eval, new Function, document.write, string timers, inline event handlers,
      or opens links in a new tab without rel="noopener"
    - a script in index.html is missing from the offline cache list (sw.js), or a cached file does not exist
-   - course, lesson, German and simulator data is broken (missing lessons, dead in-app links, bad drills) */
+   - course, lesson, German and simulator data is broken (missing lessons, dead in-app links, bad drills)
+   - a course module has no step-by-step simulation (every new module must get one) */
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -79,7 +80,7 @@ const blocks = (bl, where) => bl.forEach((b) => {
   if (b[0] === "links") b[1].forEach(([, u]) => { if (!linkOk(u)) fail(`${where}: dead in-app link ${u}`); });
 });
 Object.entries(L).forEach(([k, bl]) => blocks(bl, `lesson ${k}`));
-C.forEach((c) => c.modules.forEach((m) => { blocks(m.blocks, `${c.id}/${m.id}`); (m.quiz || []).forEach((q, i) => { if (!(q[2] >= 0 && q[2] < q[1].length)) fail(`${c.id}/${m.id}: quiz ${i + 1} has no valid answer`); }); }));
+C.forEach((c) => c.modules.forEach((m) => { blocks(m.blocks, `${c.id}/${m.id}`); if (W.SIMS && !m.blocks.some((b) => b[0] === "sim")) fail(`${c.id}/${m.id}: module has no simulation (every module needs one, see data/sims-*.js)`); (m.quiz || []).forEach((q, i) => { if (!(q[2] >= 0 && q[2] < q[1].length)) fail(`${c.id}/${m.id}: quiz ${i + 1} has no valid answer`); }); }));
 ((W.DEUTSCH || {}).levels || []).forEach((l) => l.units.forEach((u) => u.drills.forEach((d, i) => {
   if (d.order && d.order.join(" ") !== d.a) fail(`German ${u.id} drill ${i + 1}: word order does not build the answer`);
   if (d.gap !== undefined && (!d.gap.includes("___") || !d.a)) fail(`German ${u.id} drill ${i + 1}: gap drill incomplete`);
