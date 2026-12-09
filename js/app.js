@@ -582,7 +582,8 @@
     { id: "diktat", t: "Hör-Diktat", d: "Listen to a sentence and type what you hear.", ic: "speaker" },
     { id: "verben", t: "Verb-Rennen", d: "Präsens, Präteritum, Perfekt with haben or sein. Go fast.", ic: "play" },
     { id: "satz", t: "Satz-Baumeister", d: "Build sentences in the right order against the clock.", ic: "grid" },
-    { id: "praep", t: "Präpositionen-Sprint", d: "60 seconds. im or ins, zum or beim, auf or für? Office sentences, four choices.", ic: "target" }
+    { id: "praep", t: "Präpositionen-Sprint", d: "60 seconds. im or ins, zum or beim, auf or für? Office sentences, four choices.", ic: "target" },
+    { id: "adjduell", t: "Adjektivendungen-Duell", d: "Beat Byte, the office bot: neue, neuen or neuer? Pick the ending before the bar runs out. 12 rounds.", ic: "trophy" }
   ];
   const arcBest = (id) => +(localStorage.getItem("itsa-arc-" + id) || 0);
   function nounPool() {
@@ -698,6 +699,38 @@
         box.querySelector(".hs").textContent = score; box.querySelector(".hc").textContent = "x" + Math.min(1 + Math.floor(combo / 3), 4); i++; show();
       };
       show(); timer(60, () => { over = true; finish(score, `${right} of ${i} right. ` + (missed.length ? "Review: " + missed.join(" ") : "Tip: ask Wo? (Dativ) or Wohin? (Akkusativ) for in, an, auf.")); });
+    } else if (id === "adjduell") {
+      // Duel: each round Byte "answers" when the bar runs out. Answer right before that to win the round.
+      const ROUNDS = 12, pool = shuffled(window.ADJ_DUEL || []).slice(0, ROUNDS); let r = 0, score = 0, you = 0, bot = 0, busy = false; const missed = [];
+      if (!pool.length) return finish(0, "No sentences loaded.");
+      const cls = ["a-der", "a-die", "a-das", "a-pr4"];
+      box.innerHTML = hud(`<span>Du <b class="hy">0</b> : <b class="hb">0</b> Byte</span>`) + `<div class="tbar"><i></i></div><p class="muted small" style="text-align:center;margin:6px 0 0">Byte answers when the bar is empty. Round <b class="hr">1</b> of ${pool.length}</p><div class="gq pq"></div><div class="arts four"></div><p class="gfb2 muted"></p>`;
+      const q = box.querySelector(".gq"), btns = box.querySelector(".arts"), fb = box.querySelector(".gfb2");
+      const secs = (k) => Math.max(4.5, 8 - k * 0.3);
+      let t0 = 0;
+      const end = () => finish(score, `Du ${you} : ${bot} Byte. ` + (you > bot ? "You won the duel! " : you === bot ? "A draw. " : "Byte won this time. ") + (missed.length ? "Review: " + missed.join(" ") : "Rule of thumb: if the article already shows the gender, the adjective takes -e or -en."));
+      const result = (ok, it, why) => {
+        busy = true; cancelAnimationFrame(box._raf);
+        if (ok) { you++; const bonus = Math.max(0, Math.round(10 * (1 - (performance.now() - t0) / (secs(r) * 1000)))); score += 10 + bonus; fb.innerHTML = `Richtig! <b>+${10 + bonus}</b>`; }
+        else { bot++; fb.innerHTML = `${why} <b>${esc(it[0].replace("___", it[2]))}</b><br>${esc(it[4])}`; if (missed.length < 3 && !missed.includes(it[4])) missed.push(it[4]); }
+        box.querySelector(".hs").textContent = score; box.querySelector(".hy").textContent = you; box.querySelector(".hb").textContent = bot;
+        r++; setTimeout(() => { if (!box.isConnected) return; if (r >= pool.length) end(); else show(); }, ok ? 700 : 2600);
+      };
+      const show = () => {
+        const it = pool[r], [pre, post] = it[0].split("___"); busy = false;
+        box.querySelector(".hr").textContent = r + 1;
+        q.innerHTML = `<span class="psent">${esc(pre)}<b class="pgap">___</b>${esc(post || "")}</span><small>(${esc(it[1])}) • ${esc(it[5])}</small>`;
+        btns.innerHTML = shuffled([it[2]].concat(it[3])).map((o, k) => `<button class="artbtn pbtn ${cls[k]}" data-o="${esc(o)}">${esc(o)}</button>`).join("");
+        MOTION.animate(q, [{ transform: "scale(.94)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 200, easing: MOTION.E.spring });
+        t0 = performance.now(); timer(secs(r), () => { if (!busy) result(false, it, "Too slow, Byte was faster:"); });
+      };
+      btns.onclick = (e) => {
+        const b = e.target.closest(".pbtn"); if (!b || busy) return;
+        const it = pool[r], ok = b.dataset.o === it[2];
+        if (ok) MOTION.pop(b); else MOTION.shake(b);
+        result(ok, it, "Byte gets the point:");
+      };
+      show();
     } else if (id === "satz") {
       const pool = shuffled(sentencePool()).slice(0, 6); let i = 0, score = 0; const t0 = Date.now();
       const round = () => {
@@ -732,7 +765,7 @@
         ${next ? `<a class="card task wide cont" href="#/dunit/${esc(next.id)}"><span class="tic">${ICON("play")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Continue</p><h3>${esc(unitById(next.id).level)} Lektion ${next.n}: ${esc(next.title)}</h3><p class="muted small" style="margin:0">${esc(next.goal)}</p></a>` : ""}
         ${WS ? `<a class="card task wide" href="#/wort"><span class="tic">${ICON("list")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Wortschatz</p><h3>${WS.total} words with English and বাংলা</h3><p class="muted small" style="margin:0">Shuffle cards, word list, Play all and your Tagesziel</p></a>` : ""}
         ${window.HOEREN ? `<a class="card task wide" href="#/hoeren"><span class="tic">${ICON("speaker")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Hören</p><h3>${HOEREN.length} calls to the IT hotline</h3><p class="muted small" style="margin:0">Listen, answer, then read: German you will hear at work</p></a>` : ""}
-        <a class="card task wide" href="#/arcade"><span class="tic">${ICON("target")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Deutsch Arcade</p><h3>Play: der/die/das, Memory, Diktat, Verben, Präpositionen</h3><p class="muted small" style="margin:0">Fast games, every point is XP</p></a>
+        <a class="card task wide" href="#/arcade"><span class="tic">${ICON("target")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Deutsch Arcade</p><h3>Play: der/die/das, Memory, Diktat, Verben, Präpositionen, Adjektive</h3><p class="muted small" style="margin:0">Fast games, every point is XP</p></a>
         <button class="card task wide" data-open-ki="de" style="text-align:left;font:inherit;cursor:pointer;width:100%"><span class="tic">${ICON("mic")}</span><span class="corner">${ICON("spark")}</span><p class="pl-label">KI-Gesprächspartner</p><h3>Speak and write with corrections</h3><p class="muted small" style="margin:0">Stays at your level, asks you questions, corrects every mistake</p></button>
         <button class="card task wide" data-open-de style="text-align:left;font:inherit;cursor:pointer;width:100%"><span class="tic">${ICON("cards")}</span><span class="corner">${ICON("expand")}</span><p class="pl-label">Flashcards</p><h3>${germanDue().length} cards due today</h3><p class="muted small" style="margin:0">Words from your lessons plus workplace phrases</p></button>
         <a class="card task wide" href="#/handbook"><span class="tic">${ICON("chat")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">At work</p><h3>German phrases for real tickets</h3><p class="muted small" style="margin:0">Every handbook fix has a sentence for the user</p></a>
