@@ -382,5 +382,23 @@ Object.assign(window.SIMS = window.SIMS || {}, {
     [0, 2, "Queue paused: may I resume?", "I pinged the printer and found the queue paused. Should I resume it?", { 2: "Approves" }],
     [0, 3, "Fixed, please test", "The user prints a test page and confirms.", { 3: "Printing" }],
     [0, 1, "Update the article", "Add the paused queue case so the next person finds it.", { 0: "Ticket closed", 1: "Updated" }]
-  ], c: ["What makes the second question better than the first?", ["It is shorter", "It says what was tried and found, then asks", "It is in German"], 1] }
+  ], c: ["What makes the second question better than the first?", ["It is shorter", "It says what was tried and found, then asks", "It is in German"], 1] },
+
+  vbtravel: { t: "Travel costs for an interview", s: "Apply first, settle with receipts after", a: ["You", "Online account", "Agentur", "Employer"], p: "jobsearch/agentur", st: [
+    [3, 0, "Interview invitation", "An IT support interview in another city next week.", { 0: "Invited" }],
+    [0, 1, "Buy ticket, apply later", "Costs that happened before the application are not paid.", null, true],
+    [0, 1, "Apply for travel costs", "Before the interview and before buying anything, with the invitation attached.", { 1: "Application in" }],
+    [0, 3, "Attend interview", "Keep the train tickets and every receipt.", { 3: "Interview done" }],
+    [0, 1, "Reisekostenabrechnung", "Fill in the travel statement and upload the receipts. Only now is the request passed on.", { 1: "Statement in" }],
+    [2, 0, "Bescheid", "The written decision says what is paid: fully, partly or not at all.", { 0: "Decision received", 2: "Decided" }]
+  ], c: ["When must you apply for interview travel costs?", ["Before the interview and before the costs happen", "After the interview with the receipts only", "Never, they are always paid"], 0] },
+
+  bgsflow: { t: "A Bildungsgutschein for an IT course", s: "Case, voucher, approved course, then the contract", a: ["You", "Placement officer", "mein NOW", "Provider"], p: "jobsearch/agentur", st: [
+    [0, 1, "Advice appointment", "Bring the job goal and three ads that ask for Microsoft 365 skills.", { 1: "Listening" }],
+    [1, 0, "Conditions met", "The training is needed to end unemployment. The voucher states goal, time limit and region.", { 0: "Voucher in hand" }],
+    [0, 2, "Search approved courses", "Filter by goal and region; only courses approved by an accredited body appear.", { 2: "2 matches" }],
+    [0, 3, "Hand over voucher", "Before the start, the provider checks the voucher limits.", { 3: "Checks limits" }],
+    [3, 0, "Course confirmed", "Fees and exam are paid by the office. No contract was signed before the voucher.", { 0: "Course starts", 3: "Enrolled" }]
+  ], c: ["What comes first?", ["The voucher from the office", "The course contract with the provider", "Paying the course fee"], 0] }
+
 });

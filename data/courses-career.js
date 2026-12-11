@@ -17,10 +17,17 @@
    comparability needed for the Blue Card (zab.kmk.org); about 3 months when documents are complete, at least
    Bachelor level, anabin H+ and H+/- rules (anerkennung-in-deutschland.de, anabin.kmk.org); IHK FOSA rates
    foreign vocational training comparable to IHK professions, full or partial equivalence (ihk-fosa.de).
+   Extra module (2026-12-11, third run): Agentur für Arbeit and Jobcenter services. Checked 2026-12-11 on arbeitsagentur.de:
+   Vermittlungsbudget (no legal right, apply before costs, travel statement after the interview, flat or on receipts),
+   AVGS (goal, maximum length, validity, region on the voucher; provider confirmation, Bewilligungsbescheid, no costs),
+   Bildungsgutschein (SGB III 81, provider and course approved by an accredited body, costs covered, 150 EUR Weiterbildungsgeld,
+   premiums 1,000 and 1,500 EUR, mein NOW), Grundsicherungsgeld replaced Buergergeld from 01.07.2026 (arbeitsagentur.de/grundsicherung),
+   SGB III 38 (register three months before the end, or within three days; first talk in person or by video) on gesetze-im-internet.de.
+   Eligibility by residence status is not stated: the module sends the learner to the advice talk.
    Hiring process steps come from data/market.js (75 analysed ads, aggregated). No personal data. */
 window.COURSES = (window.COURSES || []).concat([
-{ id: "jobsearch", title: "Job search in Germany", icon: "trophy", level: "Beginner", hours: 11,
-  short: "How IT support and sysadmin jobs in Germany are really found and won: job boards and alerts, the German CV, the cover letter and application forms, every step of the interview process up to the trial day, the employment contract, the salary question, recognition of foreign qualifications and the first 90 days in the new job. Each module ends with a hands-on task you do for your own search.",
+{ id: "jobsearch", title: "Job search in Germany", icon: "trophy", level: "Beginner", hours: 12,
+  short: "How IT support and sysadmin jobs in Germany are really found and won: job boards and alerts, the German CV, the cover letter and application forms, every step of the interview process up to the trial day, the employment contract, the salary question, recognition of foreign qualifications, help from the Agentur für Arbeit and the Jobcenter (travel costs, coaching vouchers, a paid IT course) and the first 90 days in the new job. Each module ends with a hands-on task you do for your own search.",
   cert: "No exam: the result is a finished CV, a letter template, a job tracker and a practised interview",
   res: [
     ["Bundesagentur für Arbeit: Jobsuche", "https://www.arbeitsagentur.de/jobsuche/"],
@@ -43,7 +50,13 @@ window.COURSES = (window.COURSES || []).concat([
     ["IHK FOSA: recognition of vocational qualifications", "https://www.ihk-fosa.de/"],
     ["TzBfG section 14: fixed-term contracts", "https://www.gesetze-im-internet.de/tzbfg/__14.html"],
     ["Make it in Germany: the work contract", "https://www.make-it-in-germany.com/en/working-in-germany/work-contract"],
-    ["Bundesregierung: minimum wage 2026", "https://www.bundesregierung.de/breg-de/aktuelles/mindestlohn-steigt-2391010"]
+    ["Bundesregierung: minimum wage 2026", "https://www.bundesregierung.de/breg-de/aktuelles/mindestlohn-steigt-2391010"],
+    ["Bundesagentur für Arbeit: Vermittlungsbudget", "https://www.arbeitsagentur.de/vermittlungsbudget"],
+    ["Bundesagentur für Arbeit: AVGS", "https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/aktivierungs-vermittlungsgutschein-avgs"],
+    ["Bundesagentur für Arbeit: Bildungsgutschein", "https://www.arbeitsagentur.de/karriere-und-weiterbildung/bildungsgutschein"],
+    ["mein NOW: search approved courses", "https://mein-now.de/weiterbildungssuche/"],
+    ["Jobcenter and Grundsicherungsgeld", "https://www.arbeitsagentur.de/grundsicherung"],
+    ["SGB III section 38: duty to register", "https://www.gesetze-im-internet.de/sgb_3/__38.html"]
   ],
   modules: [
 
@@ -554,6 +567,99 @@ window.COURSES = (window.COURSES || []).concat([
     ["When is a good time to ask for feedback in a six-month probation?", ["On the last day", "Never", "Around week six", "Only after one year"], 2],
     ["What belongs in the last note of a ticket?", ["Only 'done'", "What you found, what you did, and how the user confirmed it works", "The user's password", "Nothing"], 1],
     ["A colleague asks for an admin password in Teams chat. What do you do?", ["Send it quickly", "Share it through the password manager or a one-time link", "Post it in the team channel", "Write it in the ticket"], 1]
+  ] },
+
+  { id: "agentur", title: "Agentur für Arbeit and Jobcenter: help for job seekers", level: "Foundation", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "Germany has two public offices that help people find work, and both can pay for things that make a job search easier: travel to an interview, a coaching, even a full IT course with an exam at the end. None of this is automatic. You ask first, you get a written decision (Bescheid), and only then do you spend money or start a course."],
+    ["h", "Who is responsible for you?"],
+    ["parts", [
+      ["Agentur für Arbeit (employment agency)", "For people who are looking for work, are about to lose their job or receive unemployment benefit (Arbeitslosengeld). Rules: Social Code Book III (SGB III)."],
+      ["Jobcenter", "For people who need basic income support. Since 1 July 2026 this benefit is called Grundsicherungsgeld; it replaced the Bürgergeld, and you will still see the old word in some forms. Rules: SGB II."],
+      ["Both", "Offer advice, the job board, and the support tools below. Which office decides depends on which one you are registered with."]
+    ]],
+    ["h", "Three tools worth knowing for an IT job search"],
+    ["parts", [
+      ["Vermittlungsbudget", "Money for costs of the search: applications, travel to an interview, commuting or moving for a new job, certified copies or translations of certificates."],
+      ["AVGS (Aktivierungs- und Vermittlungsgutschein)", "A voucher for a coaching or short training at an approved provider, for example application coaching."],
+      ["Bildungsgutschein", "A voucher that pays for an approved further training course, for example an IT course or a full retraining (Umschulung)."]
+    ]],
+    ["eg", "Think of it like a change request: you describe what you need and why, the change board approves it in writing, and only then you do the work. If you change production first and ask later, the request is rejected. Here the same rule is the law: costs you had before you asked are not paid."],
+    ["part", "2", "Go deeper"],
+    ["h", "Step 0: register early"],
+    ["p", "If your job or contract ends, you must register as job-seeking (arbeitsuchend) at the Agentur für Arbeit at least three months before the end. If you learn about the end later than that, you have three days. This is in SGB III section 38. A late registration can reduce unemployment benefit, so do it online on the day you know."],
+    ["steps", [
+      "Register as arbeitsuchend online as soon as you know the end date (at least three months before, or within three days)",
+      "The agency invites you to a first advice and placement talk, in person or by video",
+      "On the first day without work, register as arbeitslos (unemployed) at the latest",
+      "Together you agree on goals and next steps; at the Jobcenter this is written into a Kooperationsplan",
+      "Upload documents and read messages in your online account (or the Jobcenter app)"
+    ]],
+    ["h", "Vermittlungsbudget: costs of the search"],
+    ["p", "You can get it if you look for a job with social insurance (versicherungspflichtig) and are unemployed or already have a notice. There is no legal right to it: the office decides if the support is needed and how much it pays, as a flat amount or against receipts."],
+    ["steps", [
+      "Apply BEFORE the cost happens: online, in writing, in person or by phone. Costs from before the application are not paid",
+      "For an interview: apply for travel costs before the interview, with the invitation",
+      "Go to the interview and keep every ticket and receipt",
+      "After the interview, fill in the travel cost statement (Reisekostenabrechnung) in your account and upload the receipts; only then is the request passed on",
+      "Read the Bescheid: costs paid fully, partly or not at all"
+    ]],
+    ["tip", "One application per interview is normal. You can also apply for application costs (photos, printing, postage) and translations or certified copies of your certificates, which matter when you apply with foreign papers."],
+    ["h", "AVGS: coaching at an approved provider"],
+    ["steps", [
+      "In the advice talk you agree that a coaching or short training would help, and the office does not offer a matching one itself",
+      "You receive the AVGS. It states the goal, the maximum length, how long the voucher is valid and the region",
+      "Find a provider (Maßnahmeträger) with an offer that matches these limits and get a written confirmation from them",
+      "Show it to your placement officer, who checks that it fits",
+      "You receive a Bewilligungsbescheid (written approval); only now does the course start. With this approval the course costs you nothing"
+    ]],
+    ["h", "Bildungsgutschein: an IT course paid for you"],
+    ["p", "The office pays a further training when it is needed to end unemployment or to stop it from happening. Both the provider and the exact course must be approved by an accredited body (the usual proof is AZAV approval). The voucher is limited in time, region and training goal."],
+    ["parts", [
+      ["What can be paid", "Course fees with learning material and exam fees, travel, child care during the course, and housing if a daily commute is not reasonable."],
+      ["Unemployment benefit", "If you receive Arbeitslosengeld and start the training, it is normally paid on."],
+      ["Retraining with a German qualification", "For training that ends with a recognised qualification (for example an Umschulung as Fachinformatiker), there is an extra 150 euros per month and premiums of 1,000 euros for the intermediate exam and 1,500 euros for the final exam, under conditions."],
+      ["Where to search courses", "The portal mein NOW of the Bundesagentur für Arbeit lists approved courses."]
+    ]],
+    ["steps", [
+      "Ask for an advice appointment at the Agentur für Arbeit or the Jobcenter (online request is possible)",
+      "Bring your plan: the job goal, three real job ads that ask for the skill, and why the course closes that gap",
+      "If you meet the individual conditions, you get the Bildungsgutschein",
+      "Search an approved course in mein NOW that matches the goal, region and time limit on the voucher",
+      "Hand the voucher to the provider before the start; during the course, send the requested proofs online"
+    ]],
+    ["warn", "Do not sign a course contract or pay a provider before you have the voucher or approval in your hand. The office does not pay for a course you started on your own, and a course without approval cannot be paid with a voucher at all."],
+    ["h", "Make your case with the job market"],
+    ["p", "Placement officers decide with the labour market in mind. Your strongest argument is evidence: real job ads near you that ask for the skill. Count them, print three, and show the gap between what you have and what the ads want."],
+    ["parts", [
+      ["Weak", "I would like to do an IT course."],
+      ["Strong", "Twelve IT support ads in my region ask for Microsoft 365 and Intune; I have the basics but no certificate. This approved course ends with the exam and fits the voucher limits."]
+    ]],
+    ["h", "German you will use"],
+    ["parts", [
+      ["Ich möchte mich arbeitsuchend melden.", "I would like to register as job-seeking."],
+      ["Ich habe eine Einladung zum Vorstellungsgespräch und möchte die Reisekosten vorher beantragen.", "I have an interview invitation and want to apply for the travel costs in advance."],
+      ["Ich interessiere mich für einen Bildungsgutschein für eine IT-Weiterbildung.", "I am interested in a training voucher for an IT course."],
+      ["Der Kurs ist zugelassen und passt zu meinem Ziel.", "The course is approved and fits my goal."],
+      ["Wann bekomme ich den Bescheid?", "When will I get the written decision?"]
+    ]],
+    ["sum", ["Agentur für Arbeit (SGB III) or Jobcenter (SGB II, Grundsicherungsgeld since July 2026)", "Register as arbeitsuchend three months before the job ends, or within three days", "Vermittlungsbudget: apply before the cost, settle with receipts after", "AVGS: coaching at an approved provider after written approval", "Bildungsgutschein: approved course, approved provider, voucher first, contract second", "Bring job ads as evidence"]],
+    ["part", "3", "Practice"],
+    ["steps", [
+      "Find out which office is responsible for you and note its online account or app",
+      "Search mein NOW for two approved IT courses in your region that match your target job; note the course goal, length and exam",
+      "Collect three real job ads that ask for the skill the course teaches",
+      "Write a five-sentence case for the advice talk: goal, gap, evidence, course, why now",
+      "Practise the five German sentences out loud, then write the question you will ask about the Bescheid"
+    ]],
+    ["links", [["Where IT jobs are found", "#/module/jobsearch/search"], ["Foreign degrees and training", "#/module/jobsearch/recognition"], ["Deutsch Academy: Wortschatz", "https://asifiu.github.io/deutsch-academy/#/wort"]]],
+    ["done", ["I know which office is responsible for me", "I know to apply before any cost happens", "I found two approved IT courses in mein NOW", "I have a written case with job ads as evidence"]]
+  ], quiz: [
+    ["Your contract ends in four months. When must you register as arbeitsuchend?", ["On the last working day", "At least three months before the end", "Only after one month without work", "Never, the employer does it"], 1],
+    ["You paid a train ticket for an interview and apply for the costs afterwards. What happens?", ["Paid in full", "Not paid, because the application must come before the cost", "Paid twice", "Paid only in Berlin"], 1],
+    ["What must be true for a course paid with a Bildungsgutschein?", ["The provider and the course are approved by an accredited body", "The course is in English", "The course is free anyway", "The employer chose it"], 0],
+    ["Since 1 July 2026, what is the Jobcenter's basic income benefit called?", ["Bürgergeld", "Kurzarbeitergeld", "Grundsicherungsgeld", "Elterngeld"], 2],
+    ["What is the strongest argument for a training voucher?", ["A friend did the course", "Real job ads in your region that ask for the skill", "The course has a nice website", "It is the cheapest course"], 1]
   ] }
 
 
