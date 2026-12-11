@@ -1,7 +1,7 @@
 {
   "name": "IT Support Academy",
   "short_name": "IT Academy",
-  "description": "Career change into IT: career tracks for IT support, system administration and network engineering, Cisco CLI labs, Microsoft 365, Azure, Linux, ITIL and German for the workplace.",
+  "description": "Career change into IT: career tracks for IT support, system administration and network engineering, Cisco CLI labs, Microsoft 365, Azure, Linux, ITIL and a service desk simulator.",
   "start_url": "./#/today",
   "scope": "./",
   "display": "standalone",
@@ -54,8 +54,8 @@
       ]
     },
     {
-      "name": "Deutsch Arcade",
-      "url": "./#/arcade",
+      "name": "Service desk simulator",
+      "url": "./#/desk",
       "icons": [
         {
           "src": "icons/icon-192-v2.png",

@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IT Support Academy</title>
-<meta name="description" content="8-week practical plan for IT support and system administration, with ITIL and workplace German.">
+<meta name="description" content="Career change into IT support, system administration and network engineering: tracks, labs, ITIL and a service desk simulator.">
 <meta name="theme-color" content="#1b1c1e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1c1e" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest?v=2">
@@ -27,7 +27,6 @@
   <button class="icon-btn search-btn" id="searchBtn" aria-label="Search" data-icon="search"></button>
   <button class="top-btn inst-btn" data-install aria-label="Install the app"><span data-icon="download"></span><span class="lbl" data-i18n="Install">Install</span></button>
   <button class="top-btn ki-btn" id="kiBtn" aria-label="Open the KI tutor"><span data-icon="spark"></span><span class="lbl">KI</span></button>
-  <button class="top-btn de-btn" id="deBtn" aria-label="Open German practice panel"><span data-icon="language"></span><span class="lbl">Deutsch</span></button>
 </header>
 
 <nav class="side" id="nav" aria-label="Main">
@@ -35,7 +34,7 @@
   <a href="#/today" data-route="today" data-icon="home" data-i18n="Today">Today</a>
   <a href="#/learn" data-route="learn" data-icon="target" data-i18n="Tracks and courses">Tracks and courses</a>
   <a href="#/itil" data-route="itil" data-icon="badge" data-i18n="ITIL Foundation">ITIL Foundation</a>
-  <a href="#/german" data-route="german" data-icon="language" data-i18n="German for IT jobs">German for IT jobs</a>
+  <a href="https://asifiu.github.io/deutsch-academy/" target="_blank" rel="noopener" data-icon="language">Deutsch Academy <span class="ext" aria-label="(opens a new tab)">↗</span></a>
   <p class="nav-h" data-i18n="Practise">Practise</p>
   <a href="#/practice" data-route="practice" data-icon="server" data-i18n="Labs and trainers">Labs and trainers</a>
   <a href="#/interview" data-route="interview" data-icon="chat" data-i18n="Interview">Interview</a>
@@ -52,13 +51,6 @@
 
 <main id="view" tabindex="-1"></main>
 
-<aside class="de-panel" id="dePanel" aria-label="German practice">
-  <div class="de-head">
-    <span><span data-icon="language"></span><strong>Deutsch für den IT-Support</strong></span>
-    <button class="icon-btn" id="deClose" aria-label="Close German panel" data-icon="close"></button>
-  </div>
-  <div id="deBody"></div>
-</aside>
 <aside class="de-panel ki-panel" id="kiPanel" aria-label="KI tutor">
   <div class="de-head">
     <span><span data-icon="spark"></span><strong>KI tutor</strong></span>
@@ -72,7 +64,7 @@
   <a href="#/today" data-route="today" data-icon="home" data-i18n="Today">Today</a>
   <a href="#/learn" data-route="learn" data-icon="target" data-i18n="Learn">Learn</a>
   <a href="#/practice" data-route="practice" data-icon="server" data-i18n="Practice">Practice</a>
-  <a href="#/german" data-route="german" data-icon="language" data-i18n="Deutsch">Deutsch</a>
+  <a href="#/interview" data-route="interview" data-icon="chat" data-i18n="Interview">Interview</a>
   <a href="#/handbook" data-route="handbook" data-icon="library" data-i18n="Handbook">Handbook</a>
 </nav>
 
@@ -89,16 +81,6 @@
 <script src="data/lessons-w4-5.js"></script>
 <script src="data/lessons-w6-8.js"></script>
 <script src="data/itil.js"></script>
-<script src="data/german.js"></script>
-<script src="data/deutsch-a2.js"></script>
-<script src="data/deutsch-b1.js"></script>
-<script src="data/deutsch-a1.js"></script>
-<script src="data/deutsch-a22.js"></script>
-<script src="data/deutsch-b12.js"></script>
-<script src="data/deutsch-b2.js"></script>
-<script src="data/deutsch-verbs.js"></script>
-<script src="data/deutsch-praep.js"></script>
-<script src="data/deutsch-adj.js"></script>
 <script src="data/tickets.js"></script>
 <script src="data/interview.js"></script>
 <script src="data/runbooks.js"></script>
@@ -128,20 +110,6 @@
 <script src="data/courses-svc-deep.js"></script>
 <script src="data/courses-career.js"></script>
 <script src="data/tracks.js"></script>
-<script src="data/wortschatz-1.js"></script>
-<script src="data/wortschatz-2.js"></script>
-<script src="data/wortschatz-3.js"></script>
-<script src="data/wortschatz-4.js"></script>
-<script src="data/wortschatz-5.js"></script>
-<script src="data/wortschatz-6.js"></script>
-<script src="data/wortschatz-7.js"></script>
-<script src="data/wortschatz-8.js"></script>
-<script src="data/wortschatz-9.js"></script>
-<script src="data/wortschatz-10.js"></script>
-<script src="data/wortschatz-11.js"></script>
-<script src="data/wortschatz-12.js"></script>
-<script src="data/wortschatz-13.js"></script>
-<script src="data/wortschatz-14.js"></script>
 <script src="data/reels.js"></script>
 <script src="data/sims.js"></script>
 <script src="data/sims-net.js"></script>
@@ -150,10 +118,6 @@
 <script src="data/sims-other.js"></script>
 <script src="data/sims-fail.js"></script>
 <script src="data/sims-place.js"></script>
-<script src="js/srs.js"></script>
-<script src="js/wortschatz.js"></script>
-<script src="data/hoeren.js"></script>
-<script src="js/hoeren.js"></script>
 <script src="data/desk.js"></script>
 <script src="js/desk.js"></script>
 <script src="js/priority.js"></script>

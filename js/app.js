@@ -1,5 +1,7 @@
 /* IT Support Academy: one-page app, no framework, all progress stays in this browser (localStorage).
-   Use "Progress & sync" to move progress between PC and phone. */
+   Use "Progress & sync" to move progress between PC and phone.
+   German learning moved to its own app, Deutsch Academy (same site, reads the German part of "itsa-v1" once).
+   clean() below still keeps the German keys (de-*, hr-*, wd, wdd, word cards) so that move works later too. */
 (function () {
   "use strict";
 
@@ -45,6 +47,7 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const view = $("#view");
   const LESSONS = window.LESSONS || {};
+  const DEUTSCH_APP = "https://asifiu.github.io/deutsch-academy/"; // German learning lives here now
 
   function mondayOf(d) {
     const x = new Date(d); x.setHours(0, 0, 0, 0);
@@ -225,7 +228,7 @@
     host.innerHTML = `<div class="player">
       <div class="pl-head">
         <div class="pl-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="${n}"><i></i></div>
-        <button class="pl-ki" data-open-ki="${cfg.kiMode || "it"}" aria-label="Ask the KI tutor about this step">${ICON("spark")}<span>${T("Ask KI")}</span></button>
+        <button class="pl-ki" data-open-ki aria-label="Ask the KI tutor about this step">${ICON("spark")}<span>${T("Ask KI")}</span></button>
         <button class="pl-count" aria-expanded="false" aria-controls="plToc"></button>
         <ol class="pl-toc" id="plToc" hidden>${steps.map((st, j) => `<li><button data-go="${j}"><span class="pl-dot"></span><span>${esc(st.title)}</span></button></li>`).join("")}</ol>
       </div>
@@ -307,7 +310,7 @@
         <div class="sec-h"><h2>${T("Pick up from here")}</h2></div>
         <div class="bento">${continueCard()}
           <a class="card task wide" href="#/practice"><span class="tic">${ICON("server")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Practice</p><h3>Cisco CLI labs and subnetting</h3><p class="muted small" style="margin:0">Type real commands; every task is checked live</p></a>
-          <button class="card task wide" data-open-de style="text-align:left;font:inherit;cursor:pointer;width:100%"><span class="tic">${ICON("language")}</span><span class="corner">${ICON("expand")}</span><p class="pl-label">Deutsch</p><h3>${germanDue().length} German cards due</h3><p class="muted small" style="margin:0">Workplace phrases with spaced repetition</p></button>
+          <a class="card task wide" href="${DEUTSCH_APP}" target="_blank" rel="noopener"><span class="tic">${ICON("language")}</span><span class="corner">${ICON("expand")}</span><p class="pl-label">Deutsch</p><h3>Deutsch Academy</h3><p class="muted small" style="margin:0">German now has its own app: path A1 to B2, words, listening, games</p></a>
           <a class="card task wide" href="#/handbook"><span class="tic">${ICON("library")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">At work</p><h3>Office handbook</h3><p class="muted small" style="margin:0">Fixes for real tickets, with commands and German phrases</p></a>
         </div>`;
     }
@@ -315,7 +318,6 @@
       <h1>Get the lab ready before Monday</h1><p class="sub">Switch on Hyper-V and download the evaluation ISOs (Week 1, Day 2).</p>${go("#/day/1/1", "book", "Read the first lesson early")}</div></section>`;
     const wk = PLAN[p.week - 1];
     const itil = ITIL.lessons[p.week - 1];
-    const due = germanDue().length;
     const pct = totalProgress();
     const h = new Date().getHours();
     const greet = T(h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening");
@@ -324,7 +326,7 @@
     if (p.finished) { headline = "You finished all 8 weeks"; sub = "Keep one lab, one ticket set and 15 German minutes a day."; cta = go("#/plan", "calendar", "Review the plan"); }
     else if (p.dow <= 4) { const d = wk.days[p.dow]; headline = d.title; sub = `Day ${p.dow + 1} of week ${wk.id}: ${wk.title}`; cta = go(`#/day/${wk.id}/${p.dow + 1}`, "play", "Start today's lesson"); }
     else if (p.dow === 5) { headline = `Week ${wk.id} test`; sub = "Take the quiz, then write up this week's lab in your GitHub repo."; cta = go(`#/quiz/${wk.id}`, "target", "Start the test"); }
-    else { headline = "Rest day"; sub = "Optional: 10 German cards and one ticket."; cta = `<button class="go" data-open-de><span class="dot">${ICON("language")}</span>Practise 10 German cards<span class="chev">${ICON("chevrons")}</span></button>`; }
+    else { headline = "Rest day"; sub = "Optional: one ticket, and your German plan in Deutsch Academy."; cta = `<a class="go" href="${DEUTSCH_APP}" target="_blank" rel="noopener"><span class="dot">${ICON("language")}</span>Open Deutsch Academy<span class="chev">${ICON("chevrons")}</span></a>`; }
     const names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     const strip = names.map((n, i) => {
       const now = !p.finished && i === p.dow;
@@ -353,8 +355,8 @@
         ${continueCard()}
         <a class="card task wide" href="#/itil/${esc(itil.id)}"><span class="tic">${ICON("badge")}</span><span class="corner">${ICON("expand")}</span>
           <h3>ITIL ${esc(itil.id)}: ${esc(itil.title)}</h3><p class="muted small" style="margin:0">30 minutes${S.itil[itil.id] != null ? `, best quiz score ${S.itil[itil.id]}` : ", notes then quiz"}</p></a>
-        <button class="card task wide" data-open-de style="text-align:left;font:inherit;cursor:pointer;width:100%"><span class="tic">${ICON("language")}</span><span class="corner">${ICON("expand")}</span>
-          <h3>${due} German cards due</h3><p class="muted small" style="margin:0">30 minutes of phone phrases, instructions and IT words</p></button>
+        <a class="card task wide" href="${DEUTSCH_APP}" target="_blank" rel="noopener"><span class="tic">${ICON("language")}</span><span class="corner">${ICON("expand")}</span>
+          <h3>30 minutes of German</h3><p class="muted small" style="margin:0">Your daily plan in Deutsch Academy</p></a>
         ${tile("#/plan", "check", `<span class="num" data-to="${daysDone}">${daysDone}</span><small class="of">/40</small>`, "Lesson days done")}
         ${tile("#/plan", "target", `<span class="num" data-to="${Object.keys(S.quiz).length}">${Object.keys(S.quiz).length}</span><small class="of">/8</small>`, "Week tests taken")}
         ${tile("#/itil/mock", "badge", S.itil.I8 != null ? `<span class="num" data-to="${S.itil.I8}">${S.itil.I8}</span><small class="of">/40</small>` : "None", "Best ITIL mock")}
@@ -537,7 +539,7 @@
     const block = (title, list) => `<section class="card"><h2>${title}</h2>${list.map(([q, a]) => `<details class="qa"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>`;
     return `<h1>Interview practice</h1><p class="muted">Say your answer out loud first, then open the hint.</p>
       ${block("Technical", INTERVIEW.technical)}${block("Behaviour (use STAR)", INTERVIEW.behaviour)}
-      ${window.MARKET ? `<section class="card"><h2>Real form questions and case studies</h2><p class="muted">Questions from real application forms, case study prompts, and the skills German ads ask for most.</p><a class="btn" href="#/market">Open: What employers ask for</a></section>` : ""}<section class="card"><h2>German interview phrases</h2><p>Open the German panel: deck 'Vorstellungsgespräch'.</p><button class="btn ghost" data-open-de="interview">Practise in German</button></section>`;
+      ${window.MARKET ? `<section class="card"><h2>Real form questions and case studies</h2><p class="muted">Questions from real application forms, case study prompts, and the skills German ads ask for most.</p><a class="btn" href="#/market">Open: What employers ask for</a></section>` : ""}<section class="card"><h2>German interview phrases</h2><p>Interview German (phrases, role-play dialogs, the KI partner) is in Deutsch Academy.</p><a class="btn ghost" href="${DEUTSCH_APP}#/saetze" target="_blank" rel="noopener">Practise in German</a></section>`;
   };
 
 
@@ -552,7 +554,7 @@
   views.market = function () {
     const M = window.MARKET; if (!M) return notFound();
     const max = Math.max.apply(null, M.demand.map((d) => d[1]));
-    const go = (href, text) => href ? `<a href="${esc(href)}">${esc(text)}</a>` : "";
+    const go = (href, text) => href ? `<a href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ""}>${esc(text)}</a>` : "";
     return `<h1 class="page-title">What employers ask for</h1>
       <p class="muted lead-p">Based on ${esc(M.basis)}. Use it to decide what to learn next, what to prepare for interviews, and how to answer application forms.</p>
       <section class="card"><h2>Skills in demand</h2><p class="muted small">How many of ${M.ads} ads mention the skill. Click a skill to learn it in this app.</p>
@@ -574,329 +576,6 @@
     }));
     MOTION.stagger(view.querySelectorAll(".mkbars li"), 18);
   };
-
-  /* ---------- Deutsch Arcade: quick games that give XP ---------- */
-  const GAMES = [
-    { id: "artikel", t: "Der-Die-Das Blitz", d: "60 seconds. Tap the right article. Streaks multiply your points.", ic: "target" },
-    { id: "memory", t: "Memory", d: "Flip cards and match German with English.", ic: "cards" },
-    { id: "diktat", t: "Hör-Diktat", d: "Listen to a sentence and type what you hear.", ic: "speaker" },
-    { id: "verben", t: "Verb-Rennen", d: "Präsens, Präteritum, Perfekt with haben or sein. Go fast.", ic: "play" },
-    { id: "satz", t: "Satz-Baumeister", d: "Build sentences in the right order against the clock.", ic: "grid" },
-    { id: "praep", t: "Präpositionen-Sprint", d: "60 seconds. im or ins, zum or beim, auf or für? Office sentences, four choices.", ic: "target" },
-    { id: "adjduell", t: "Adjektivendungen-Duell", d: "Beat Byte, the office bot: neue, neuen or neuer? Pick the ending before the bar runs out. 12 rounds.", ic: "trophy" }
-  ];
-  const arcBest = (id) => +(localStorage.getItem("itsa-arc-" + id) || 0);
-  function nounPool() {
-    const out = [], seen = new Set();
-    const add = (raw, en) => { const m = String(raw).match(/^(der|die|das)\s+([A-ZÄÖÜ][\wäöüß-]*)/); if (m && !seen.has(m[2])) { seen.add(m[2]); out.push({ art: m[1], w: m[2], en }); } };
-    (window.DEUTSCH ? DEUTSCH.levels : []).forEach((l) => l.units.forEach((u) => u.vocab.forEach((v) => add(v[0], v[1]))));
-    GERMAN.decks.forEach((d) => d.cards.forEach((c) => add(c[0], c[1])));
-    return out;
-  }
-  function sentencePool() {
-    const out = [];
-    (window.DEUTSCH ? DEUTSCH.levels : []).forEach((l) => l.units.forEach((u) => { u.vocab.forEach((v) => { if (v[2] && v[2].split(" ").length >= 4 && v[2].split(" ").length <= 9) out.push(v[2]); }); u.drills.forEach((d) => d.order && out.push(d.a)); }));
-    return out;
-  }
-  views.arcade = function () {
-    return `<p class="kicker"><a href="#/german">Deutsch</a></p><h1 class="page-title">${T("Deutsch Arcade")}</h1><p class="muted lead-p">Short, fast games. Every point is XP. Play two a day and the words stay forever.</p>
-      <div class="cgrid">${GAMES.map((g) => `<a class="card ccard game" href="#/game/${g.id}"><span class="tic">${ICON(g.ic)}</span><h3>${esc(g.t)}</h3><p class="muted small">${esc(g.d)}</p><div class="cmeta"><span>${ICON("trophy")}Best: ${arcBest(g.id)}</span></div></a>`).join("")}</div>`;
-  };
-  views.arcade.after = function () { MOTION.stagger(view.querySelectorAll(".game"), 50); };
-  views.game = function (id) {
-    const g = GAMES.find((x) => x.id === id); if (!g) return notFound();
-    return `<p class="kicker"><a href="#/arcade">Deutsch Arcade</a></p><h1 class="page-title">${esc(g.t)}</h1><div id="game" class="gamebox"></div>`;
-  };
-  views.game.after = function (id) {
-    const box = $("#game"), g = GAMES.find((x) => x.id === id); if (!g) return;
-    const hud = (extra) => `<div class="hud"><span>Score <b class="hs">0</b></span>${extra || ""}<span>Best <b>${arcBest(id)}</b></span></div>`;
-    const finish = (score, note) => {
-      const best = arcBest(id), rec = score > best; if (rec) localStorage.setItem("itsa-arc-" + id, score);
-      if (score > 0) { S.xp = (S.xp || 0) + score; save(); }
-      box.innerHTML = `<div class="done-hero"><span class="done-mark">${ICON("trophy")}</span><p><b>${score} points</b>${rec ? " • new record!" : ""}</p><p class="muted">${esc(note || "")}</p></div>
-        <p style="text-align:center"><button class="btn" id="again">${T("Play again")}</button> <a class="btn ghost" href="#/arcade">${T("Other games")}</a></p>`;
-      MOTION.pop(box.querySelector(".done-mark")); box.querySelector("#again").onclick = () => views.game.after(id);
-    };
-    const timer = (sec, onEnd) => {
-      const bar = box.querySelector(".tbar i"); let left = sec * 1000; const t0 = performance.now();
-      const tick = (now) => { if (!box.isConnected) return; left = sec * 1000 - (now - t0); if (bar) bar.style.width = Math.max(0, left / (sec * 10)) + "%"; if (left <= 0) onEnd(); else box._raf = requestAnimationFrame(tick); };
-      cancelAnimationFrame(box._raf); box._raf = requestAnimationFrame(tick);
-    };
-    if (id === "artikel") {
-      const pool = shuffled(nounPool()); let i = 0, score = 0, combo = 0, over = false;
-      box.innerHTML = hud(`<span>Combo <b class="hc">x1</b></span>`) + `<div class="tbar"><i></i></div><div class="gq"></div><div class="arts">${["der", "die", "das"].map((a) => `<button class="artbtn a-${a}" data-a="${a}">${a}</button>`).join("")}</div><p class="gfb2 muted"></p>`;
-      const q = box.querySelector(".gq"), fb = box.querySelector(".gfb2");
-      const show = () => { const n = pool[i % pool.length]; q.innerHTML = `<span class="gw">${esc(n.w)}</span><small>${esc(n.en)}</small>`; MOTION.animate(q, [{ transform: "scale(.92)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 200, easing: MOTION.E.spring }); };
-      box.querySelectorAll(".artbtn").forEach((b) => b.onclick = () => {
-        if (over) return; const n = pool[i % pool.length], ok = b.dataset.a === n.art;
-        if (ok) { combo++; score += 10 * Math.min(1 + Math.floor(combo / 3), 4); MOTION.pop(b); fb.textContent = ""; } else { combo = 0; MOTION.shake(b); fb.innerHTML = `<b>${n.art}</b> ${esc(n.w)}`; }
-        box.querySelector(".hs").textContent = score; box.querySelector(".hc").textContent = "x" + Math.min(1 + Math.floor(combo / 3), 4); i++; show();
-      });
-      show(); timer(60, () => { over = true; finish(score, "Tip: learn nouns always with their article, like one word: der Rechner."); });
-    } else if (id === "memory") {
-      const pick = shuffled(nounPool()).slice(0, 6);
-      const tiles = shuffled(pick.flatMap((n, k) => [{ k, txt: n.art + " " + n.w }, { k, txt: n.en.split(",")[0] }]));
-      let open = [], found = 0, moves = 0, lock = false; const t0 = Date.now();
-      box.innerHTML = hud(`<span>Moves <b class="hm">0</b></span>`) + `<div class="mgrid">${tiles.map((t, j) => `<button class="mtile" data-j="${j}"><span class="mfront">?</span><span class="mback">${esc(t.txt)}</span></button>`).join("")}</div>`;
-      box.querySelectorAll(".mtile").forEach((b) => b.onclick = () => {
-        if (lock || b.classList.contains("open")) return; b.classList.add("open"); open.push(b);
-        if (open.length === 2) { moves++; box.querySelector(".hm").textContent = moves; const [a, c] = open; lock = true;
-          if (tiles[a.dataset.j].k === tiles[c.dataset.j].k) { setTimeout(() => { a.classList.add("matched"); c.classList.add("matched"); MOTION.pop(a); MOTION.pop(c); open = []; lock = false; found++;
-            if (found === 6) { const sec = Math.round((Date.now() - t0) / 1000); finish(Math.max(20, 200 - moves * 6 - sec), `${moves} moves in ${sec} seconds.`); } }, 250); }
-          else setTimeout(() => { a.classList.remove("open"); c.classList.remove("open"); open = []; lock = false; }, 800);
-        }
-      });
-    } else if (id === "diktat") {
-      const pool = shuffled(sentencePool()).slice(0, 5); let i = 0, score = 0;
-      const round = () => {
-        if (i >= pool.length) return finish(score, "Listening every day is the fastest way to understand colleagues on the phone.");
-        const sent = pool[i];
-        box.innerHTML = hud(`<span>Satz <b>${i + 1}/5</b></span>`) + `<div class="dk"><button class="btn big-play" id="play">${ICON("speaker")}Play</button><button class="btn ghost" id="slow">Slower</button>
-          <textarea id="dkin" rows="2" placeholder="Type what you hear..." autocapitalize="sentences"></textarea><button class="btn" id="dkok">Check</button><div class="dkres"></div></div>`;
-        box.querySelector(".hs").textContent = score;
-        const say = (rate) => { if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(sent); u.lang = "de-DE"; u.rate = rate; const v = speechSynthesis.getVoices().find((x) => x.lang && x.lang.startsWith("de")); if (v) u.voice = v; speechSynthesis.speak(u); };
-        box.querySelector("#play").onclick = () => say(.95); box.querySelector("#slow").onclick = () => say(.7); say(.95);
-        box.querySelector("#dkok").onclick = () => {
-          const clean = (x) => x.toLowerCase().replace(/[.,!?;:]/g, "").split(/\s+/).filter(Boolean);
-          const want = clean(sent), got = clean(box.querySelector("#dkin").value); let right = 0;
-          const marked = sent.split(/\s+/).map((w, k) => { const ok = got[k] === clean(w)[0]; if (ok) right++; return `<span class="${ok ? "wok" : "wno"}">${esc(w)}</span>`; }).join(" ");
-          const pts = Math.round(right / want.length * 30); score += pts;
-          box.querySelector(".dkres").innerHTML = `<p class="dkline">${marked}</p><p class="muted small">+${pts} points</p><button class="btn" id="dknext">Next</button>`;
-          box.querySelector("#dknext").onclick = () => { i++; round(); };
-        };
-      };
-      round();
-    } else if (id === "verben") {
-      const P = ["ich", "du", "er/sie/es", "wir", "ihr", "sie/Sie"]; let score = 0, n = 0, over = false;
-      box.innerHTML = hud(`<span>Streak <b class="hc">0</b></span>`) + `<div class="tbar"><i></i></div><div class="gq"></div><input id="vin" class="vin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the form..."><p class="gfb2 muted"></p>`;
-      const q = box.querySelector(".gq"), inp = box.querySelector("#vin"), fb = box.querySelector(".gfb2"); let cur, streakN = 0;
-      const next = () => { const v = VERBS[Math.floor(Math.random() * VERBS.length)], kind = ["pr", "pr", "pt", "pf"][Math.floor(Math.random() * 4)], p = Math.floor(Math.random() * 6);
-        cur = kind === "pr" ? { a: v[2][p], q: `${P[p]} ___`, h: "Präsens" } : kind === "pt" ? { a: v[3], q: `er ___`, h: "Präteritum" } : { a: v[4] + " " + v[5], q: `er ___ ___`, h: "Perfekt (haben or sein + Partizip)" };
-        q.innerHTML = `<span class="gw">${esc(v[0])}</span><small>${esc(v[1])} • ${cur.h}</small><span class="vq2">${esc(cur.q)}</span>`; inp.value = ""; inp.focus({ preventScroll: true });
-        MOTION.animate(q, [{ transform: "translateX(20px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 180 }); };
-      inp.addEventListener("keydown", (e) => { if (e.key !== "Enter" || over) return; e.preventDefault(); n++;
-        const ok = inp.value.trim().toLowerCase().replace(/\s+/g, " ") === cur.a.toLowerCase();
-        if (ok) { streakN++; score += 10 + Math.min(streakN, 10) * 2; fb.textContent = "Richtig!"; MOTION.pop(q); } else { streakN = 0; fb.innerHTML = `Richtig wäre: <b>${esc(cur.a)}</b>`; MOTION.shake(inp); }
-        box.querySelector(".hs").textContent = score; box.querySelector(".hc").textContent = streakN; next(); });
-      next(); timer(75, () => { over = true; finish(score, `${n} verbs answered. Watch out for sein in the Perfekt: gehen, fahren, kommen, bleiben, passieren.`); });
-    } else if (id === "praep") {
-      const pool = shuffled(window.PRAEP || []); let i = 0, score = 0, combo = 0, right = 0, over = false; const missed = [];
-      if (!pool.length) return finish(0, "No sentences loaded.");
-      const cls = ["a-der", "a-die", "a-das", "a-pr4"];
-      box.innerHTML = hud(`<span>Combo <b class="hc">x1</b></span>`) + `<div class="tbar"><i></i></div><div class="gq pq"></div><div class="arts four"></div><p class="gfb2 muted"></p>`;
-      const q = box.querySelector(".gq"), btns = box.querySelector(".arts"), fb = box.querySelector(".gfb2");
-      const show = () => {
-        const it = pool[i % pool.length], [pre, post] = it[0].split("___");
-        q.innerHTML = `<span class="psent">${esc(pre)}<b class="pgap">___</b>${esc(post || "")}</span><small>${esc(it[4])}</small>`;
-        btns.innerHTML = shuffled([it[1]].concat(it[2])).map((o, k) => `<button class="artbtn pbtn ${cls[k]}" data-o="${esc(o)}">${esc(o)}</button>`).join("");
-        MOTION.animate(q, [{ transform: "scale(.94)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 200, easing: MOTION.E.spring });
-      };
-      btns.onclick = (e) => {
-        const b = e.target.closest(".pbtn"); if (!b || over) return;
-        const it = pool[i % pool.length], ok = b.dataset.o === it[1];
-        if (ok) { combo++; right++; score += 10 * Math.min(1 + Math.floor(combo / 3), 4); MOTION.pop(b); fb.textContent = ""; }
-        else { combo = 0; MOTION.shake(b); fb.innerHTML = `<b>${esc(it[0].replace("___", it[1]))}</b><br>${esc(it[3])}`; if (missed.length < 3) missed.push(it[3]); }
-        box.querySelector(".hs").textContent = score; box.querySelector(".hc").textContent = "x" + Math.min(1 + Math.floor(combo / 3), 4); i++; show();
-      };
-      show(); timer(60, () => { over = true; finish(score, `${right} of ${i} right. ` + (missed.length ? "Review: " + missed.join(" ") : "Tip: ask Wo? (Dativ) or Wohin? (Akkusativ) for in, an, auf.")); });
-    } else if (id === "adjduell") {
-      // Duel: each round Byte "answers" when the bar runs out. Answer right before that to win the round.
-      const ROUNDS = 12, pool = shuffled(window.ADJ_DUEL || []).slice(0, ROUNDS); let r = 0, score = 0, you = 0, bot = 0, busy = false; const missed = [];
-      if (!pool.length) return finish(0, "No sentences loaded.");
-      const cls = ["a-der", "a-die", "a-das", "a-pr4"];
-      box.innerHTML = hud(`<span>Du <b class="hy">0</b> : <b class="hb">0</b> Byte</span>`) + `<div class="tbar"><i></i></div><p class="muted small" style="text-align:center;margin:6px 0 0">Byte answers when the bar is empty. Round <b class="hr">1</b> of ${pool.length}</p><div class="gq pq"></div><div class="arts four"></div><p class="gfb2 muted"></p>`;
-      const q = box.querySelector(".gq"), btns = box.querySelector(".arts"), fb = box.querySelector(".gfb2");
-      const secs = (k) => Math.max(4.5, 8 - k * 0.3);
-      let t0 = 0;
-      const end = () => finish(score, `Du ${you} : ${bot} Byte. ` + (you > bot ? "You won the duel! " : you === bot ? "A draw. " : "Byte won this time. ") + (missed.length ? "Review: " + missed.join(" ") : "Rule of thumb: if the article already shows the gender, the adjective takes -e or -en."));
-      const result = (ok, it, why) => {
-        busy = true; cancelAnimationFrame(box._raf);
-        if (ok) { you++; const bonus = Math.max(0, Math.round(10 * (1 - (performance.now() - t0) / (secs(r) * 1000)))); score += 10 + bonus; fb.innerHTML = `Richtig! <b>+${10 + bonus}</b>`; }
-        else { bot++; fb.innerHTML = `${why} <b>${esc(it[0].replace("___", it[2]))}</b><br>${esc(it[4])}`; if (missed.length < 3 && !missed.includes(it[4])) missed.push(it[4]); }
-        box.querySelector(".hs").textContent = score; box.querySelector(".hy").textContent = you; box.querySelector(".hb").textContent = bot;
-        r++; setTimeout(() => { if (!box.isConnected) return; if (r >= pool.length) end(); else show(); }, ok ? 700 : 2600);
-      };
-      const show = () => {
-        const it = pool[r], [pre, post] = it[0].split("___"); busy = false;
-        box.querySelector(".hr").textContent = r + 1;
-        q.innerHTML = `<span class="psent">${esc(pre)}<b class="pgap">___</b>${esc(post || "")}</span><small>(${esc(it[1])}) • ${esc(it[5])}</small>`;
-        btns.innerHTML = shuffled([it[2]].concat(it[3])).map((o, k) => `<button class="artbtn pbtn ${cls[k]}" data-o="${esc(o)}">${esc(o)}</button>`).join("");
-        MOTION.animate(q, [{ transform: "scale(.94)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 200, easing: MOTION.E.spring });
-        t0 = performance.now(); timer(secs(r), () => { if (!busy) result(false, it, "Too slow, Byte was faster:"); });
-      };
-      btns.onclick = (e) => {
-        const b = e.target.closest(".pbtn"); if (!b || busy) return;
-        const it = pool[r], ok = b.dataset.o === it[2];
-        if (ok) MOTION.pop(b); else MOTION.shake(b);
-        result(ok, it, "Byte gets the point:");
-      };
-      show();
-    } else if (id === "satz") {
-      const pool = shuffled(sentencePool()).slice(0, 6); let i = 0, score = 0; const t0 = Date.now();
-      const round = () => {
-        if (i >= pool.length) { const sec = Math.round((Date.now() - t0) / 1000); return finish(score + Math.max(0, 120 - sec), `Finished in ${sec} seconds.`); }
-        const words = pool[i].split(" ");
-        box.innerHTML = hud(`<span>Satz <b>${i + 1}/${pool.length}</b></span>`) + `<div class="ord"><div class="ord-line"></div><div class="ord-bank">${shuffled(words).map((w) => `<button class="chip" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div><div class="ord-act"><button class="btn ghost" id="skip">Skip</button><span class="ord-fb"></span></div></div>`;
-        box.querySelector(".hs").textContent = score;
-        const line = box.querySelector(".ord-line");
-        box.querySelector(".ord-bank").onclick = (e) => { const b = e.target.closest(".chip"); if (!b || b.disabled) return; const c = b.cloneNode(true); c.onclick = () => { c.remove(); b.disabled = false; }; b.disabled = true; line.appendChild(c);
-          if (line.children.length === words.length) { const ok = [...line.children].map((x) => x.dataset.w).join(" ") === pool[i];
-            box.querySelector(".ord-fb").textContent = ok ? "Richtig!" : pool[i]; (ok ? MOTION.pop : MOTION.shake)(line); if (ok) score += 25; setTimeout(() => { i++; round(); }, ok ? 600 : 1800); } };
-        box.querySelector("#skip").onclick = () => { i++; round(); };
-      };
-      round();
-    }
-  };
-
-  /* ---------- German course ---------- */
-  const DL = (window.DEUTSCH && DEUTSCH.levels) || [];
-  const PLANNED = [["A1.1", "A1", "Greetings, family, shopping, flat, daily routine, free time"], ["A1.2", "A1", "Health, directions, travel, weather, clothes, celebrations"],
-    ["A2.2", "A2", "Media, travel, money, services, relationships"], ["B1.2", "B1", "Work life, society, politics, environment, culture"], ["B2", "B2", "Job interviews, presentations, formal writing"]];
-  const allUnits = () => DL.flatMap((l) => l.units.map((u) => Object.assign({ level: l.id }, u)));
-  const unitById = (id) => allUnits().find((u) => u.id === id);
-  const unitDone = (u) => !!S.done["de-" + u.id];
-  const levelPct = (l) => Math.round(l.units.filter(unitDone).length / l.units.length * 100);
-  views.german = function () {
-    const order = ["A1.1", "A1.2", "A2.1", "A2.2", "B1.1", "B1.2", "B2"];
-    const rows = order.map((id) => { const l = DL.find((x) => x.id === id); const p = PLANNED.find((x) => x[0] === id); return l ? { l } : { p }; });
-    const next = allUnits().find((u) => !unitDone(u) && S.pos["du-" + u.id] != null) || DL.flatMap((l) => l.units).find((u) => !unitDone(u));
-    return `${WS ? WS.dutyBanner() : ""}<h1 class="page-title">Deutsch für den Beruf</h1><p class="muted lead-p">Lesson by lesson: words, grammar, exercises and your own sentences. Each level is harder than the one before. Speak with the KI partner at your level whenever you like.</p>
-      <div class="bento">
-        ${next ? `<a class="card task wide cont" href="#/dunit/${esc(next.id)}"><span class="tic">${ICON("play")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Continue</p><h3>${esc(unitById(next.id).level)} Lektion ${next.n}: ${esc(next.title)}</h3><p class="muted small" style="margin:0">${esc(next.goal)}</p></a>` : ""}
-        ${WS ? `<a class="card task wide" href="#/wort"><span class="tic">${ICON("list")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Wortschatz</p><h3>${WS.total} words with English and বাংলা</h3><p class="muted small" style="margin:0">Shuffle cards, word list, Play all and your Tagesziel</p></a>` : ""}
-        ${window.HOEREN ? `<a class="card task wide" href="#/hoeren"><span class="tic">${ICON("speaker")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Hören</p><h3>${HOEREN.length} calls to the IT hotline</h3><p class="muted small" style="margin:0">Listen, answer, then read: German you will hear at work</p></a>` : ""}
-        <a class="card task wide" href="#/arcade"><span class="tic">${ICON("target")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">Deutsch Arcade</p><h3>Play: der/die/das, Memory, Diktat, Verben, Präpositionen, Adjektive</h3><p class="muted small" style="margin:0">Fast games, every point is XP</p></a>
-        <button class="card task wide" data-open-ki="de" style="text-align:left;font:inherit;cursor:pointer;width:100%"><span class="tic">${ICON("mic")}</span><span class="corner">${ICON("spark")}</span><p class="pl-label">KI-Gesprächspartner</p><h3>Speak and write with corrections</h3><p class="muted small" style="margin:0">Stays at your level, asks you questions, corrects every mistake</p></button>
-        <button class="card task wide" data-open-de style="text-align:left;font:inherit;cursor:pointer;width:100%"><span class="tic">${ICON("cards")}</span><span class="corner">${ICON("expand")}</span><p class="pl-label">Flashcards</p><h3>${germanDue().length} cards due today</h3><p class="muted small" style="margin:0">Words from your lessons plus workplace phrases</p></button>
-        <a class="card task wide" href="#/handbook"><span class="tic">${ICON("chat")}</span><span class="corner">${ICON("arrowRight")}</span><p class="pl-label">At work</p><h3>German phrases for real tickets</h3><p class="muted small" style="margin:0">Every handbook fix has a sentence for the user</p></a>
-      </div>
-      <div class="sec-h"><h2>${T("Levels")}</h2><span class="muted small">A1 to B2</span></div>
-      <div class="levels">${rows.map((r) => r.l ? `<section class="card lvlcard"><div class="lvlhead"><span class="lvlbadge">${esc(r.l.id)}</span><div><h3>${esc(r.l.title)}</h3><p class="muted small">${esc(r.l.note)}</p></div><span class="cpct2">${levelPct(r.l)}%</span></div>
-          <div class="cprog"><i style="width:${levelPct(r.l)}%"></i></div>
-          <ol class="units">${r.l.units.map((u) => `<li><a href="#/dunit/${esc(u.id)}" class="${unitDone(u) ? "done" : ""}"><span class="pn">${unitDone(u) ? ICON("check") : u.n}</span><span><strong>${esc(u.title)}</strong><small>${esc(u.grammar.map((g) => g.t).join(" • "))}</small></span></a></li>`).join("")}</ol></section>`
-        : `<section class="card lvlcard soon"><div class="lvlhead"><span class="lvlbadge">${esc(r.p[0])}</span><div><h3>${esc(r.p[0])}</h3><p class="muted small">${esc(r.p[2])}</p></div><span class="lvl">${T("Being written")}</span></div></section>`).join("")}</div>`;
-  };
-  views.german.after = function () { MOTION.stagger(view.querySelectorAll(".bento > .card, .lvlcard"), 40); };
-
-  function vocabHTML(list) {
-    return `<ul class="vlist">${list.map(([de, en, ex]) => `<li><div class="vw"><strong>${esc(de)}</strong>${sayBtn(de.split(",")[0].replace(/\s*\(.*\)/, ""))}</div><span class="muted">${esc(en)}</span>${ex ? `<p class="vex">${esc(ex)} ${sayBtn(ex)}</p>` : ""}</li>`).join("")}</ul>`;
-  }
-  function grammarHTML(g) {
-    return `<p>${esc(g.rule)}</p>${g.table ? `<div class="table"><table><thead><tr>${g.table[0].map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${g.table.slice(1).map((r) => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th>${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
-      <h3>Beispiele</h3><ul class="dex">${g.ex.map(([d, e]) => `<li><span class="de-line">${esc(d)}</span> ${/[äöüßa-z]/i.test(d) && !/^(Spoken|Compare|Mixed|No zu|Same)/.test(d) ? sayBtn(d) : ""}<br><span class="muted small">${esc(e)}</span></li>`).join("")}</ul>`;
-  }
-  const norm = (x) => String(x).trim().replace(/\s+/g, " ").replace(/[.!?]$/, "");
-  function gapsHTML(drills) {
-    return `<p class="muted">Type the missing word. Press Check.</p><ol class="gaps">${drills.map((d, i) => `<li data-i="${i}"><p>${esc(d.gap).replace("___", `<input class="gapin" aria-label="Answer ${i + 1}" autocomplete="off" autocapitalize="off" spellcheck="false">`)}</p><p class="gfb muted small"></p></li>`).join("")}</ol>
-      <button class="btn gapcheck">Check</button><p class="result gres"></p>`;
-  }
-  function orderHTML(d, i) {
-    const shuffledWords = shuffled(d.order);
-    return `<div class="ord" data-i="${i}"><div class="ord-line" aria-label="Your sentence"></div><div class="ord-bank">${shuffledWords.map((w, k) => `<button class="chip" data-w="${esc(w)}" data-k="${k}">${esc(w)}</button>`).join("")}</div>
-      <div class="ord-act"><button class="btn ghost ord-reset">Start again</button><span class="ord-fb"></span></div>${d.h ? `<p class="muted small">${esc(d.h)}</p>` : ""}</div>`;
-  }
-  function writeHTML(d, i, key) {
-    const saved = S.notes[key + "-w" + i] || "";
-    return `<div class="wr" data-i="${i}"><p class="wr-task"><strong>${esc(d.write)}</strong></p>
-      <textarea class="wr-in" rows="3" placeholder="Schreib hier deine Sätze..." aria-label="Your sentences">${esc(saved)}</textarea>
-      <div class="ord-act"><button class="btn wr-send">${KI.hasKey() ? "Check with KI" : "Submit"}</button><span class="wr-state muted small">${saved ? "Saved" : ""}</span></div><div class="wr-fb"></div></div>`;
-  }
-
-  views.dunit = function (id) {
-    const u = unitById(id); if (!u) return notFound();
-    return `<p class="kicker"><a href="#/german">Deutsch</a> / ${esc(u.level)}</p><h1 class="page-title">Lektion ${u.n}: ${esc(u.title)}</h1><div id="player"></div>`;
-  };
-  views.dunit.after = function (id) {
-    const u = unitById(id); if (!u) return;
-    const key = "du-" + u.id;
-    const half = Math.ceil(u.vocab.length / 2);
-    const gaps = u.drills.filter((d) => d.gap), orders = u.drills.filter((d) => d.order), writes = u.drills.filter((d) => d.write);
-    const steps = [];
-    steps.push({ title: "Was du lernst", label: `${u.level} • Lektion ${u.n}`, html: `<p>${esc(u.goal)}</p><h3>Grammatik</h3><ul>${u.grammar.map((g) => `<li>${esc(g.t)}</li>`).join("")}</ul>
-      <h3>So geht's</h3><ol class="steps"><li>Learn the words and listen to them.</li><li>Read the grammar with the examples.</li><li>Do the exercises.</li><li>Write your own sentences: the lesson is finished only when you have written them.</li></ol>` });
-    steps.push({ title: "Wortschatz 1", label: `${half} Wörter`, html: `<p class="muted">Tap the speaker and repeat out loud. These words go into your flashcards.</p>${vocabHTML(u.vocab.slice(0, half))}` });
-    steps.push({ title: "Wortschatz 2", label: `${u.vocab.length - half} Wörter`, html: vocabHTML(u.vocab.slice(half)) });
-    steps.push({ title: "Wörter-Quiz", label: "Fun check", html: "", after: (art) => vocabQuiz(art.querySelector(".pl-body"), u) });
-    u.grammar.forEach((g, gi) => steps.push({ title: g.t, label: `Grammatik ${gi + 1} von ${u.grammar.length}`, html: grammarHTML(g) }));
-    if (gaps.length) steps.push({ title: "Übung: Lücken füllen", label: "Exercises", html: gapsHTML(gaps), after: (art) => wireGaps(art, gaps, key) });
-    if (orders.length) steps.push({ title: "Übung: Satzbau", label: "Word order", html: `<p class="muted">Tap the words in the right order.</p>${orders.map((d, i) => orderHTML(d, i)).join("")}`, after: (art) => wireOrders(art, orders) });
-    if (writes.length) steps.push({ title: "Sätze bauen", label: "Write your own", html: `<p>Now it is your turn. Write real sentences about YOUR life.${KI.hasKey() ? " The KI checks each one and explains mistakes." : " After submitting, compare with the model answer and correct yourself. (Add your KI key to get personal corrections.)"}</p>${writes.map((d, i) => writeHTML(d, i, key)).join("")}`, after: (art) => wireWrites(art, writes, key, u) });
-    steps.push({ title: "Lektion abschließen", label: "Finish", html: "", after: (art) => {
-      const missing = writes.filter((_, i) => !S.notes[key + "-w" + i]).length;
-      const body = art.querySelector(".pl-body");
-      if (missing) { body.innerHTML = `<div class="done-hero"><span class="done-mark warn">${ICON("alert")}</span><p>Write your own sentences first: ${missing} task${missing > 1 ? "s" : ""} still empty.</p></div><p style="text-align:center"><button class="btn ghost" data-go-back>Back to Sätze bauen</button></p>`;
-        body.querySelector("[data-go-back]").onclick = () => document.querySelector(".pl-back").click(); return; }
-      S.done["de-" + u.id] = true; save();
-      body.innerHTML = `<div class="done-hero"><span class="done-mark">${ICON("check")}</span><p>Lektion ${u.n} geschafft! Super gemacht.</p></div><p class="muted" style="text-align:center">Your new words are now in your flashcards. Practise speaking this topic with the KI partner.</p>
-        <p style="text-align:center"><button class="btn" data-open-ki="de">Talk about "${esc(u.title)}" with KI</button></p>`;
-      MOTION.pop(body.querySelector(".done-mark"));
-    } });
-    const lvl = DL.find((l) => l.id === u.level), idx = lvl.units.indexOf(lvl.units.find((x) => x.id === u.id)), nxt = lvl.units[idx + 1];
-    mountPlayer($("#player"), { key, steps, kiMode: "de", finishLabel: nxt ? "Next lesson" : "Back to Deutsch",
-      onFinish: () => { if (!unitDone(u)) return; location.hash = nxt ? `#/dunit/${nxt.id}` : "#/german"; } });
-  };
-
-  function vocabQuiz(body, u) {
-    const pool = shuffled(u.vocab).slice(0, 6); let i = 0, score = 0;
-    const draw = () => {
-      if (i >= pool.length) { body.innerHTML = `<div class="done-hero"><span class="done-mark">${ICON("trophy")}</span><p>${score} of ${pool.length} right.${score === pool.length ? " Perfekt!" : " Review the words you missed in your flashcards."}</p></div>`; MOTION.pop(body.querySelector(".done-mark")); return; }
-      const q = pool[i], wrong = shuffled(u.vocab.filter((v) => v !== q)).slice(0, 3), opts = shuffled([q].concat(wrong));
-      body.innerHTML = `<p class="pl-label">Wort ${i + 1} von ${pool.length}</p><p class="vq">${esc(q[1])}</p><div class="vqopts">${opts.map((o) => `<button class="chip big" data-ok="${o === q ? 1 : 0}">${esc(o[0].split(",")[0])}</button>`).join("")}</div>`;
-      MOTION.step(body, 1);
-      body.querySelectorAll("[data-ok]").forEach((b) => b.onclick = () => {
-        const ok = b.dataset.ok === "1"; if (ok) score++;
-        b.classList.add(ok ? "good" : "bad"); (ok ? MOTION.pop : MOTION.shake)(b);
-        body.querySelectorAll("[data-ok]").forEach((x) => { x.disabled = true; if (x.dataset.ok === "1") x.classList.add("good"); });
-        setTimeout(() => { i++; draw(); }, ok ? 650 : 1300);
-      });
-    };
-    draw();
-  }
-  function wireGaps(art, gaps, key) {
-    art.querySelector(".gapcheck").onclick = () => {
-      let right = 0;
-      art.querySelectorAll(".gaps li").forEach((li, i) => {
-        const inp = li.querySelector("input"), d = gaps[i], ans = [].concat(d.a), ok = ans.some((x) => norm(x) === norm(inp.value));
-        inp.classList.toggle("good", ok); inp.classList.toggle("bad", !ok);
-        li.querySelector(".gfb").innerHTML = ok ? "" : `Answer: <b>${esc(ans[0])}</b>${d.h ? " • " + esc(d.h) : ""}`;
-        if (ok) right++; else MOTION.shake(inp);
-      });
-      art.querySelector(".gres").textContent = `${right} / ${gaps.length} correct`;
-      S.quiz[key.replace("du-", "de-")] = Math.max(right, S.quiz[key.replace("du-", "de-")] || 0); save();
-    };
-    art.querySelectorAll(".gapin").forEach((inp) => inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); art.querySelector(".gapcheck").click(); } }));
-  }
-  function wireOrders(art, orders) {
-    art.querySelectorAll(".ord").forEach((box) => {
-      const d = orders[+box.dataset.i], line = box.querySelector(".ord-line"), fb = box.querySelector(".ord-fb");
-      const check = () => {
-        const built = [...line.children].map((c) => c.dataset.w).join(" ");
-        if (line.children.length === d.order.length) {
-          const ok = norm(built) === norm(d.a);
-          fb.textContent = ok ? "Richtig!" : "Not yet: " + d.a; fb.className = "ord-fb " + (ok ? "ok" : "no");
-          (ok ? MOTION.pop : MOTION.shake)(line);
-        } else { fb.textContent = ""; fb.className = "ord-fb"; }
-      };
-      box.querySelector(".ord-bank").onclick = (e) => { const b = e.target.closest(".chip"); if (!b || b.disabled) return; const c = b.cloneNode(true); c.onclick = () => { c.remove(); b.disabled = false; check(); }; b.disabled = true; line.appendChild(c); MOTION.animate(c, [{ transform: "scale(.8)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 180 }); check(); };
-      box.querySelector(".ord-reset").onclick = () => { line.innerHTML = ""; box.querySelectorAll(".ord-bank .chip").forEach((b) => (b.disabled = false)); check(); };
-    });
-  }
-  function wireWrites(art, writes, key, u) {
-    art.querySelectorAll(".wr").forEach((box) => {
-      const i = +box.dataset.i, d = writes[i], inp = box.querySelector(".wr-in"), state = box.querySelector(".wr-state"), fb = box.querySelector(".wr-fb");
-      box.querySelector(".wr-send").onclick = async () => {
-        const txt = inp.value.trim();
-        if (txt.split(/\s+/).length < 4) { state.textContent = "Please write at least one full sentence."; MOTION.shake(inp); return; }
-        S.notes[key + "-w" + i] = txt.slice(0, 2000); save(); state.textContent = "Saved";
-        if (KI.hasKey()) {
-          fb.innerHTML = '<p class="ki-typing"><i></i><i></i><i></i></p>';
-          try { const r = await KI.checkSentence(d.write, txt, u.level.slice(0, 2)); fb.innerHTML = r ? `<div class="wr-ki">${KI.fmt(r)}</div><p class="muted small">Model answer: ${esc(d.m)}</p>` : `<p class="muted small">Model answer: ${esc(d.m)}</p>`; }
-          catch (e) { fb.innerHTML = `<p class="ki-err">KI check failed. Compare with the model answer:</p><p class="de-line">${esc(d.m)}</p>`; }
-        } else fb.innerHTML = `<p class="muted small">Compare and correct yourself. Model answer:</p><p class="de-line">${esc(d.m)} ${sayBtn(d.m)}</p>`;
-        MOTION.animate(fb, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 240 });
-      };
-    });
-  }
 
   views.settings = function () {
     return `<h1>Progress &amp; sync</h1>
@@ -936,13 +615,9 @@
     function xp() {
       let x = S.xp || 0;
       (window.COURSES || []).forEach((c) => c.modules.forEach((m) => { const k = `c-${c.id}-${m.id}`; if (S.done[k]) x += 100; x += (S.quiz[k] || 0) * 10; }));
-      (window.DEUTSCH ? DEUTSCH.levels : []).forEach((l) => l.units.forEach((u) => { if (S.done["de-" + u.id]) x += 120; x += (S.quiz["de-" + u.id] || 0) * 10; }));
       Object.keys(S.done).forEach((k) => { if (k.startsWith("lab-")) x += 150; else if (/^\d+-\d+-(teach|learn|lab|check)$/.test(k)) x += 25; });
       Object.values(S.itil).forEach((v) => { x += v * 10; });
       Object.values(S.tickets).forEach((v) => { x += v * 10; });
-      Object.entries(S.cards).forEach(([k, v]) => { if (k.startsWith("w-") && v.box >= 4) x += 5; });
-      Object.entries(S.quiz).forEach(([k, v]) => { if (k.startsWith("hr-")) x += v * 10; });
-      x += Object.keys(S.wdd || {}).length * 50;
       return x;
     }
     function rank(x) {
@@ -958,12 +633,12 @@
       return n;
     }
     function badges() {
-      const done = Object.keys(S.done), mods = done.filter((k) => k.startsWith("c-")).length, des = done.filter((k) => k.startsWith("de-")).length, labs = done.filter((k) => k.startsWith("lab-")).length;
+      const done = Object.keys(S.done), mods = done.filter((k) => k.startsWith("c-")).length, labs = done.filter((k) => k.startsWith("lab-")).length;
       const best = +(localStorage.getItem("itsa-subnet-best") || 0), st = streak();
       return [
         ["First steps", "Finish your first module", mods >= 1], ["Bookworm", "Finish 10 modules", mods >= 10], ["Half-way hero", "Finish 25 modules", mods >= 25],
         ["Hello, CLI", "Complete a Cisco lab", labs >= 1], ["Config wizard", "Complete all four Cisco labs", labs >= 4],
-        ["Subnet sniper", "10 subnets right in a row", best >= 10], ["Deutsch-Starter", "Finish a German lesson", des >= 1], ["Sprachtalent", "Finish 7 German lessons", des >= 7],
+        ["Subnet sniper", "10 subnets right in a row", best >= 10],
         ["On fire", "3-day streak", st >= 3], ["Unstoppable", "7-day streak", st >= 7], ["Habit formed", "30-day streak", st >= 30]
       ].map(([t, d, ok]) => ({ t, d, ok }));
     }
@@ -1045,12 +720,12 @@
         <div class="tprog"><span class="num" data-to="${trackPct(t)}">${trackPct(t)}</span><small>% done</small></div><div class="cprog"><i style="width:${trackPct(t)}%"></i></div>
         <p class="small muted">${t.courses.length} courses • ${esc(t.certs[0])}${t.certs.length > 1 ? " and more" : ""}</p></a>`).join("")}</div>
       <div class="sec-h"><h2>${T("Courses by subject")}</h2><span class="muted small">${COURSES.length} courses, ${COURSES.reduce((n, c) => n + c.modules.length, 0)} modules, ${COURSES.reduce((n, c) => n + c.modules.reduce((k, m) => k + m.quiz.length, 0), 0)} quiz questions</span></div>
-      <nav class="areanav">${(window.AREAS || []).map((a) => `<a href="#area-${a.id}" class="chip">${esc(a.title)}</a>`).join("")}<a href="#area-more" class="chip">Languages and ITIL</a></nav>
+      <nav class="areanav">${(window.AREAS || []).map((a) => `<a href="#area-${a.id}" class="chip">${esc(a.title)}</a>`).join("")}<a href="#area-more" class="chip">ITIL and more</a></nav>
       ${(window.AREAS || []).map((a) => `<section class="area" id="area-${a.id}"><h3 class="area-h">${esc(a.title)}</h3><div class="cgrid">${a.courses.map(course).filter(Boolean).map(courseCard).join("")}</div></section>`).join("")}
-      <section class="area" id="area-more"><h3 class="area-h">Languages and service management</h3></section>
+      <section class="area" id="area-more"><h3 class="area-h">Service management and German</h3></section>
       <div class="cgrid">
         <a class="card ccard" href="#/itil"><span class="tic">${ICON("badge")}</span><h3>ITIL Foundation</h3><p class="muted small">IT service management: 8 lessons and a 40-question mock exam.</p></a>
-        <a class="card ccard" href="#/german"><span class="tic">${ICON("language")}</span><h3>German for IT jobs</h3><p class="muted small">Phone support, tickets, interviews; flashcards with spaced repetition.</p></a>
+        <a class="card ccard" href="${DEUTSCH_APP}" target="_blank" rel="noopener"><span class="tic">${ICON("language")}</span><h3>German: Deutsch Academy</h3><p class="muted small">Its own app now: path A1 to B2 with level tests, 2000 words, listening, games, KI partner.</p></a>
         <a class="card ccard" href="#/plan"><span class="tic">${ICON("calendar")}</span><h3>8-week quick start</h3><p class="muted small">Optional guided plan with a home lab, if you want a fixed schedule.</p></a>
       </div>`;
   };
@@ -1250,108 +925,44 @@
   };
 
   function notFound() { return `<h1>Not found</h1><a href="#/today">Back to today</a>`; }
-
-  /* ---------- German panel ---------- */
-  (window.DEUTSCH ? DEUTSCH.levels : []).forEach((l) => l.units.forEach((u) => GERMAN.decks.push({ id: "u" + u.id, unit: u.id, title: `${l.id} L${u.n}: ${u.title}`, cards: u.vocab })));
-  function allCards() {
-    const out = [];
-    GERMAN.decks.forEach((d) => { if (d.unit && S.pos["du-" + d.unit] == null && !S.done["de-" + d.unit]) return; d.cards.forEach((c, i) => out.push({ key: d.id + "-" + i, deck: d.id, c })); });
-    return out;
-  }
-  function germanDue(deck) { return allCards().filter((x) => (!deck || x.deck === deck) && SRS.isDue(S.cards[x.key])); }
-
-  let deTab = "cards", deDeck = "", deQueue = [], deShow = false;
-  function germanHTML() {
-    const tabs = [["cards", "Flashcards"], ["list", "Phrases"], ["dialogs", "Dialogs"]];
-    let body = "";
-    if (deTab === "cards") {
-      if (!deQueue.length) deQueue = germanDue(deDeck).slice(0, 15);
-      const cur = deQueue[0];
-      body = `<label class="field">Deck<select id="deDeck"><option value="">All decks (${germanDue().length} due)</option>
-        ${GERMAN.decks.map((d) => `<option value="${d.id}" ${deDeck === d.id ? "selected" : ""}>${esc(d.title)} (${germanDue(d.id).length})</option>`).join("")}</select></label>`;
-      body += cur ? `<div class="flash"><p class="en">${esc(cur.c[1])}</p>
-          ${deShow ? `<p class="de">${esc(cur.c[0])} ${sayBtn(cur.c[0])}</p><p class="ex">${esc(cur.c[2])} ${sayBtn(cur.c[2])}</p>
-          <div class="row2"><button class="btn danger" data-grade="0">Again</button><button class="btn" data-grade="1">I knew it</button></div>`
-          : `<p class="muted">Say it in German out loud, then check.</p><button class="btn" id="deReveal">Show German</button>`}
-          <p class="muted small">${deQueue.length} left in this round</p></div>`
-        : `<div class="flash"><p class="de">Fertig für heute!</p><p class="muted">No cards due here. Come back tomorrow, or pick another deck.</p></div>`;
-    } else if (deTab === "list") {
-      body = GERMAN.decks.map((d) => `<details class="qa" ${deDeck === d.id ? "open" : ""}><summary>${esc(d.title)}</summary>
-        <ul class="phrases">${d.cards.map((c) => `<li><span class="de">${esc(c[0])}</span> ${sayBtn(c[0])}<br><span class="muted">${esc(c[1])}</span></li>`).join("")}</ul></details>`).join("");
-    } else {
-      body = GERMAN.dialogs.map((dl) => `<details class="qa"><summary>${esc(dl.title)}</summary>
-        <ul class="dialog">${dl.lines.map(([who, line]) => `<li class="${who === "Du" ? "me" : ""}"><b>${esc(who)}:</b> ${esc(line)} ${sayBtn(line)}</li>`).join("")}</ul>
-        <p class="muted small">Read 'Du' lines out loud. Then cover them and answer from memory.</p></details>`).join("");
-    }
-    return `<div class="tabs">${tabs.map(([k, l]) => `<button class="${deTab === k ? "on" : ""}" data-detab="${k}">${l}</button>`).join("")}</div>${body}`;
-  }
-  function wireGerman(root) {
-    if (!root) return;
-    root.onclick = (e) => {
-      const t = e.target;
-      if (t.dataset.detab) { deTab = t.dataset.detab; refreshGerman(); }
-      else if (t.id === "deReveal") { deShow = true; refreshGerman(); root.querySelectorAll(".flash").forEach((f) => MOTION.flip(f)); }
-      else if (t.dataset.grade != null) {
-        const cur = deQueue.shift();
-        S.cards[cur.key] = SRS.next(S.cards[cur.key], t.dataset.grade === "1"); save();
-        if (t.dataset.grade === "0") deQueue.push(cur); // see it again this round
-        deShow = false; refreshGerman();
-        root.querySelectorAll(".flash").forEach((f) => MOTION.animate(f, [{ opacity: 0, transform: "translateX(30px) rotate(1.5deg)" }, { opacity: 1, transform: "none" }], { duration: 300 }));
-      }
+  /* Old German pages (bookmarks, installed shortcuts) point to the new app. */
+  const MOVED = { german: "", dunit: "#/dunit/", arcade: "#/arcade", game: "#/game/", wort: "#/wort", wcards: "#/wcards", wlist: "#/wlist", wday: "#/wday", hoeren: "#/hoeren", hdlg: "#/hdlg/" };
+  Object.entries(MOVED).forEach(([name, to]) => {
+    views[name] = function (arg) {
+      const href = DEUTSCH_APP + (to.endsWith("/") ? (arg && /^[a-z0-9-]+$/.test(arg) ? to + arg : "") : to);
+      return `<section class="card hello"><div><div class="who"><span class="av">${ICON("language")}</span><span><small>Deutsch</small><b>German has its own app now</b></span></div>
+        <h1>Deutsch Academy</h1><p class="sub">The German course, Wortschatz, Hören, the Arcade and the KI partner moved there, with a new learning path, level tests and a daily plan. Your German progress on this device moves with you the first time you open it.</p>
+        <a class="go" href="${esc(href)}" target="_blank" rel="noopener"><span class="dot">${ICON("language")}</span>Open Deutsch Academy<span class="chev">${ICON("chevrons")}</span></a></div></section>`;
     };
-    root.onchange = (e) => { if (e.target.id === "deDeck") { deDeck = e.target.value; deQueue = []; deShow = false; refreshGerman(); } };
-  }
-  function refreshGerman() {
-    ["#deBody", "#deFull"].forEach((s) => { const el = $(s); if (el) el.innerHTML = germanHTML(); });
-  }
-  const panel = $("#dePanel"), scrim = $("#scrim");
-  function openDE(deck) {
-    if (window.closeKIpanel) window.closeKIpanel();
-    if (deck) { deDeck = deck; deTab = "list"; deQueue = []; }
-    $("#deBody").innerHTML = germanHTML(); wireGerman($("#deBody"));
-    panel.classList.add("open"); scrim.classList.add("on"); document.body.classList.add("de-open");
-  }
-  function closeDE() { panel.classList.remove("open"); scrim.classList.remove("on"); document.body.classList.remove("de-open"); }
-  $("#deBtn").onclick = () => (panel.classList.contains("open") ? closeDE() : openDE());
+  });
+
   /* ---------- KI tutor panel ---------- */
-  const kiPanel = $("#kiPanel");
+  const kiPanel = $("#kiPanel"), scrim = $("#scrim");
   KI.setContext(() => {
     const t = (view.querySelector(".page-title") || view.querySelector("h1") || {}).innerText || "";
     const step = view.querySelector(".pl-step");
     return (t + "\n" + (step ? step.innerText : view.innerText)).slice(0, 6000);
   });
   function openKI(m) {
-    closeDE(); if (m) KI.setMode(m); KI.render();
+    KI.render();
     kiPanel.classList.add("open"); scrim.classList.add("on"); document.body.classList.add("ki-open");
     setTimeout(() => { const i = $("#kiIn") || $("#kiKey"); if (i) i.focus({ preventScroll: true }); }, 250);
   }
-  function closeKI() { kiPanel.classList.remove("open"); document.body.classList.remove("ki-open"); if (!panel.classList.contains("open")) scrim.classList.remove("on"); }
+  function closeKI() { kiPanel.classList.remove("open"); document.body.classList.remove("ki-open"); scrim.classList.remove("on"); }
   window.openKI = openKI; window.closeKIpanel = closeKI;
   $("#kiBtn").onclick = () => (kiPanel.classList.contains("open") ? closeKI() : openKI());
   $("#kiClose").onclick = closeKI;
-  document.addEventListener("click", (e) => { const b = e.target.closest("[data-open-ki]"); if (b) openKI(b.dataset.openKi); });
-  $("#deClose").onclick = closeDE;
-  scrim.onclick = () => { closeDE(); closeKI(); document.body.classList.remove("nav-open"); };
-  document.addEventListener("click", (e) => { const b = e.target.closest("[data-open-de]"); if (b) openDE(b.dataset.openDe); });
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-open-ki]")) openKI(); });
+  scrim.onclick = () => { closeKI(); document.body.classList.remove("nav-open"); };
   $("#menuBtn").onclick = () => { const o = document.body.classList.toggle("nav-open"); scrim.classList.toggle("on", o); $("#menuBtn").setAttribute("aria-expanded", o); };
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDE(); closeKI(); document.body.classList.remove("nav-open"); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeKI(); document.body.classList.remove("nav-open"); } });
 
   /* ---------- icons in the static layout ---------- */
   document.querySelectorAll("[data-icon]").forEach((el) => el.insertAdjacentHTML("afterbegin", ICON(el.dataset.icon)));
 
-  /* ---------- Wortschatz (js/wortschatz.js) ---------- */
-  const WS = window.WORTSCHATZ_APP ? WORTSCHATZ_APP({ state: () => S, save, esc, ICON, sayBtn, MOTION, shuffled }) : null;
-  const HR = window.HOEREN_APP ? HOEREN_APP({ state: () => S, save, esc, ICON, MOTION }) : null;
-  if (HR) Object.assign(views, HR.views);
+  /* ---------- Service desk simulator (js/desk.js) ---------- */
   const DESKX = window.DESK_APP ? DESK_APP({ state: () => S, save, esc, ICON, MOTION, shuffled }) : null;
   if (DESKX) Object.assign(views, DESKX.views);
-  if (WS) {
-    Object.assign(views, WS.views);
-    // The daily duty sits on top of Today until it is done.
-    const todayView = views.today, todayAfter = views.today.after;
-    views.today = function () { return WS.dutyBanner() + todayView.apply(null, arguments); };
-    views.today.after = todayAfter;
-  }
 
   /* ---------- global search ---------- */
   const INDEX = [];
@@ -1359,7 +970,7 @@
   (window.COURSES || []).forEach((c) => { INDEX.push({ t: c.title, s: "Course", h: `#/course/${c.id}`, ic: "book", k: c.title + " " + c.short + " " + c.cert });
     c.modules.forEach((m) => INDEX.push({ t: m.title, s: c.title, h: `#/module/${c.id}/${m.id}`, ic: "book", k: m.title + " " + m.blocks.filter((b) => b[0] === "h" || b[0] === "one").map((b) => b[1]).join(" ") })); });
   (window.TRAINERS ? TRAINERS.LABS : []).forEach((l) => INDEX.push({ t: l.title, s: "Cisco CLI practice", h: `#/cli/${l.id}`, ic: "server", k: l.title + " " + l.intro + " cisco ios cli" }));
-  allUnits().forEach((u) => INDEX.push({ t: `${u.level} Lektion ${u.n}: ${u.title}`, s: "Deutsch", h: `#/dunit/${u.id}`, ic: "language", k: u.title + " " + u.grammar.map((g) => g.t).join(" ") + " " + u.vocab.map((v) => v[0] + " " + v[1]).join(" ") }));
+  INDEX.push({ t: "Deutsch Academy", s: "German learning app (opens in a new tab)", h: DEUTSCH_APP, ic: "language", k: "deutsch german sprache wortschatz grammar language" });
   INDEX.push({ t: "Subnetting trainer", s: "Practice", h: "#/subnet", ic: "grid", k: "subnet subnetting ipv4 mask cidr" });
   (window.GUIDES || []).forEach((g) => INDEX.push({ t: g.title, s: "Software guide", h: `#/guides/${g.id}`, ic: "book", k: g.title + " " + g.short }));
   (window.RUNBOOKS || []).forEach((r) => INDEX.push({ t: r.title, s: "Office handbook · " + r.cat, h: `#/handbook/rb/${r.id}`, ic: "library", k: r.title + " " + r.tags + " " + r.symptom }));
@@ -1415,13 +1026,11 @@
     if (v.after) v.after.apply(null, args);
     if (window.REEL) REEL.enhance(view);
     if (window.SIM) SIM.enhance(view);
-    const depth = parts.filter(Boolean).length + (["track", "course", "module", "dunit", "game", "cli", "day", "quiz", "wcards", "wlist", "wday", "hdlg"].includes(name) ? 1 : 0);
+    const depth = parts.filter(Boolean).length + (["track", "course", "module", "dunit", "game", "cli", "day", "quiz"].includes(name) ? 1 : 0);
     MOTION.push(view, prevDepth == null ? 0 : depth > prevDepth ? 1 : depth < prevDepth ? -1 : 0); prevDepth = depth;
     view.querySelectorAll("svg.diagram").forEach((g) => MOTION.draw(g));
-    document.querySelectorAll("[data-route]").forEach((a) => a.classList.toggle("on", a.dataset.route === name || (name === "day" && a.dataset.route === "plan") || (name === "quiz" && a.dataset.route === "plan") || (["track", "course", "module"].includes(name) && a.dataset.route === "learn") || (["cli", "subnet", "tickets", "labs", "interview", "desk", "reels"].includes(name) && a.dataset.route === "practice") || (["dunit", "arcade", "game", "wort", "wcards", "wlist", "wday", "hoeren", "hdlg"].includes(name) && a.dataset.route === "german")));
-    if (window.innerWidth <= 760) closeDE();
-    document.body.classList.remove("nav-open"); if (!panel.classList.contains("open")) scrim.classList.remove("on");
-    if (WS) document.querySelectorAll('[data-route="german"]').forEach((a) => a.classList.toggle("duty-due", !WS.dutyDone()));
+    document.querySelectorAll("[data-route]").forEach((a) => a.classList.toggle("on", a.dataset.route === name || (name === "day" && a.dataset.route === "plan") || (name === "quiz" && a.dataset.route === "plan") || (["track", "course", "module"].includes(name) && a.dataset.route === "learn") || (["cli", "subnet", "tickets", "labs", "interview", "desk", "reels"].includes(name) && a.dataset.route === "practice")));
+    document.body.classList.remove("nav-open"); if (!kiPanel.classList.contains("open")) scrim.classList.remove("on");
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", render);

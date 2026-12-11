@@ -5,7 +5,7 @@
    - any app script uses eval, new Function, document.write, string timers, inline event handlers,
      or opens links in a new tab without rel="noopener"
    - a script in index.html is missing from the offline cache list (sw.js), or a cached file does not exist
-   - course, lesson, German and simulator data is broken (missing lessons, dead in-app links, bad drills)
+   - course, lesson and simulator data is broken (missing lessons, dead in-app links, bad quizzes)
    - a course module has no step-by-step simulation (every new module must get one) */
 "use strict";
 const fs = require("fs");
@@ -58,13 +58,15 @@ srcs.forEach((s) => { if (!cached.includes(s)) fail(`sw.js: ${s} is loaded by in
 cached.forEach((f) => { if (f !== "./" && !fs.existsSync(path.join(ROOT, f))) fail(`sw.js: cached file ${f} does not exist`); });
 
 /* 5. Content data */
+/* German learning moved to Deutsch Academy (its own repo): no German course files may come back here. */
+srcs.forEach((s) => { if (/^data\/(german|deutsch-|wortschatz-|hoeren)|^js\/(wortschatz|hoeren|srs)\.js$/.test(s)) fail(`${s}: German learning content belongs in Deutsch Academy, not in this app`); });
 /* Data files run in an isolated sandbox (node:vm) that only has an empty "window" object. */
 const vm = require("vm");
 const sandbox = vm.createContext({ window: {} });
 srcs.filter((s) => s.startsWith("data/")).forEach((s) => { try { vm.runInContext(read(s), sandbox, { filename: s, timeout: 2000 }); } catch (e) { fail(`${s}: does not load (${e.message})`); } });
 const W = sandbox.window, C = W.COURSES || [], L = W.LESSONS || {};
 (W.PLAN || []).forEach((w) => w.days.forEach((_, i) => { if (!L[`${w.id}-${i + 1}`]) fail(`plan: day ${w.id}-${i + 1} has no lesson`); }));
-const ROUTES = new Set(["plan", "market", "subnet", "cli", "desk", "tickets", "interview", "itil", "handbook", "german", "practice", "learn", "wort", "today", "hoeren", "reels"]);
+const ROUTES = new Set(["plan", "market", "subnet", "cli", "desk", "tickets", "interview", "itil", "handbook", "practice", "learn", "today", "reels", "badges", "guides", "install", "settings", "labs"]);
 const linkOk = (u) => {
   if (!u.startsWith("#")) return true;
   const p = u.slice(2).split("/");
@@ -81,10 +83,6 @@ const blocks = (bl, where) => bl.forEach((b) => {
 });
 Object.entries(L).forEach(([k, bl]) => blocks(bl, `lesson ${k}`));
 C.forEach((c) => c.modules.forEach((m) => { blocks(m.blocks, `${c.id}/${m.id}`); if (W.SIMS && !m.blocks.some((b) => b[0] === "sim")) fail(`${c.id}/${m.id}: module has no simulation (every module needs one, see data/sims-*.js)`); (m.quiz || []).forEach((q, i) => { if (!(q[2] >= 0 && q[2] < q[1].length)) fail(`${c.id}/${m.id}: quiz ${i + 1} has no valid answer`); }); }));
-((W.DEUTSCH || {}).levels || []).forEach((l) => l.units.forEach((u) => u.drills.forEach((d, i) => {
-  if (d.order && d.order.join(" ") !== d.a) fail(`German ${u.id} drill ${i + 1}: word order does not build the answer`);
-  if (d.gap !== undefined && (!d.gap.includes("___") || !d.a)) fail(`German ${u.id} drill ${i + 1}: gap drill incomplete`);
-})));
 Object.entries(W.SIMS || {}).forEach(([id, s]) => {
   s.steps.forEach((st, i) => { if (!(st.from >= 0 && st.from < s.actors.length && st.to >= 0 && st.to < s.actors.length)) fail(`simulation ${id} step ${i + 1}: actor index out of range`); });
   if (s.check && !(s.check[2] >= 0 && s.check[2] < s.check[1].length)) fail(`simulation ${id}: check answer index out of range`);

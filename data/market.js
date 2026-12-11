@@ -48,7 +48,7 @@ window.MARKET = {
   ],
   /* Why ads were skipped (of 44 skipped ads) and what helps */
   blockers: [
-    ["German level", 21, "The biggest blocker: about one in five IT listings asks for fluent German (C1/C2 or 'verhandlungssicher'). B1 opens many more doors than A2.", "Follow the German course to B1, take a telc or Goethe B1 exam, and write the level honestly with 'actively improving'. Target English-first companies (start-ups, international teams) meanwhile.", "#/german"],
+    ["German level", 21, "The biggest blocker: about one in five IT listings asks for fluent German (C1/C2 or 'verhandlungssicher'). B1 opens many more doors than A2.", "Follow the German course to B1, take a telc or Goethe B1 exam, and write the level honestly with 'actively improving'. Target English-first companies (start-ups, international teams) meanwhile.", "https://asifiu.github.io/deutsch-academy/"],
     ["Specific tool as a must-have", 5, "A named tool (for example a BI tool, SAP, Okta, Jamf) is listed as required.", "Learn the free version or the vendor's free course and build a small lab, then say exactly what you did.", "#/course/workplace"],
     ["Driving licence", 4, "Field and on-site roles with a company car ask for licence class B.", "Filter these ads out until you have it; say it honestly when asked.", ""],
     ["Years of experience", 4, "3 to 6 years asked.", "Apply anyway if the rest fits; many ads say 'or comparable'. Count relevant work, projects and labs, and be specific.", "#/day/8/5"],

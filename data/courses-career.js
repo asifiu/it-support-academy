@@ -90,7 +90,7 @@ window.COURSES = (window.COURSES || []).concat([
       "Read five ads and sort each one into 'apply', 'apply after a lab' or 'skip' with a one-line reason",
       "Open the What employers ask for page and compare your list with the most requested skills"
     ]],
-    ["links", [["What employers ask for", "#/market"], ["Wortschatz (topic: reading German IT job ads)", "#/wort"]]],
+    ["links", [["What employers ask for", "#/market"], ["Wortschatz (topic: reading German IT job ads)", "https://asifiu.github.io/deutsch-academy/#/wort"]]],
     ["done", ["I have at least three job alerts running", "My tracker has columns for status and next step", "I can tell a must-have from a nice-to-have in a German ad", "I skip ads with a hard blocker without feeling bad"]]
   ], quiz: [
     ["An ad says 'Kenntnisse in Jamf sind von Vorteil'. What does it mean?", ["Jamf is required", "Jamf is nice to have", "Jamf is not used", "You must hold a Jamf certificate"], 1],
@@ -273,7 +273,7 @@ window.COURSES = (window.COURSES || []).concat([
       "Do one shift in the service desk simulator and explain your priority order out loud",
       "Answer five questions from the Interview page out loud, then read the hints"
     ]],
-    ["links", [["Interview questions", "#/interview"], ["Service desk simulator", "#/desk"], ["What employers ask for (case studies)", "#/market"], ["Hören: German IT calls", "#/hoeren"]]],
+    ["links", [["Interview questions", "#/interview"], ["Service desk simulator", "#/desk"], ["What employers ask for (case studies)", "#/market"], ["Hören: German IT calls", "https://asifiu.github.io/deutsch-academy/#/hoeren"]]],
     ["done", ["My introduction is under 60 seconds in both languages", "I have two STAR stories written", "I have answered one case study out loud with a structure", "I have my two questions for the end ready"]]
   ], quiz: [
     ["What does the recruiter call mainly test?", ["Deep technical skill", "Whether the basics fit: motivation, salary, start date, languages, work permit", "Your German grammar", "Your home lab"], 1],
@@ -359,7 +359,7 @@ window.COURSES = (window.COURSES || []).concat([
       "Read the sample line 'Herr X erledigte seine Aufgaben stets zu unserer vollen Zufriedenheit' and say which grade it means",
       "Start a results list for your future Zeugnis in your tracker: one line per week"
     ]],
-    ["links", [["Interview questions", "#/interview"], ["The interview process", "#/module/jobsearch/process"], ["Wortschatz", "#/wort"]]],
+    ["links", [["Interview questions", "#/interview"], ["The interview process", "#/module/jobsearch/process"], ["Wortschatz", "https://asifiu.github.io/deutsch-academy/#/wort"]]],
     ["done", ["I can name the nine parts of a German IT contract", "I know probation and notice periods by heart", "I know a Kündigung must be signed on paper", "I can read the performance line in a Zeugnis", "I have three questions ready for HR"]]
   ], quiz: [
     ["What is the longest probation period that gets the short two-week notice by law?", ["Three months", "Six months", "Twelve months", "There is no limit"], 1],
@@ -489,7 +489,7 @@ window.COURSES = (window.COURSES || []).concat([
       "List the documents you already have as scans and the ones you still need",
       "Write the CV line for your education, in English and in German"
     ]],
-    ["links", [["The German CV", "#/module/jobsearch/cv"], ["Where IT jobs are found", "#/module/jobsearch/search"], ["Wortschatz", "#/wort"]]],
+    ["links", [["The German CV", "#/module/jobsearch/cv"], ["Where IT jobs are found", "#/module/jobsearch/search"], ["Wortschatz", "https://asifiu.github.io/deutsch-academy/#/wort"]]],
     ["done", ["I know if my target job is regulated", "I know my university's anabin status", "I know which office rates my qualification", "My CV has one clear line about the German level of my education"]]
   ], quiz: [
     ["Do you need formal recognition to work as IT support in Germany?", ["Yes, always", "Usually not, because most IT jobs are not regulated", "Only in Berlin", "Only for jobs in English"], 1],
@@ -546,7 +546,7 @@ window.COURSES = (window.COURSES || []).concat([
       "Write a final ticket note for a solved printer problem in three sentences",
       "Say the five German feedback phrases out loud until they feel natural"
     ]],
-    ["links", [["Contract, probation and reference", "#/module/jobsearch/contract"], ["Interview questions", "#/interview"], ["Wortschatz", "#/wort"]]],
+    ["links", [["Contract, probation and reference", "#/module/jobsearch/contract"], ["Interview questions", "#/interview"], ["Wortschatz", "https://asifiu.github.io/deutsch-academy/#/wort"]]],
     ["done", ["I have a written 30-60-90 plan", "I have a week 1 checklist", "I can ask a question with facts", "I can ask for feedback in German"]]
   ], quiz: [
     ["What is the main goal of days 1 to 30?", ["Redesign the network", "Learn: accounts, tools, people and documentation", "Ask for a raise", "Close the most tickets in the team"], 1],

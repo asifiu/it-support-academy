@@ -192,7 +192,7 @@ Object.assign(window.LESSONS = window.LESSONS || {}, {
   ["parts", [["Vorstellen", "Ich heiße ... und habe einen Master in ... Seit ... lerne ich IT-Administration."], ["Motivation", "Ich möchte im IT-Support arbeiten, weil ich gern Probleme löse und Menschen helfe."], ["Deutschniveau", "Mein Deutsch ist auf A2/B1-Niveau, und ich lerne jeden Tag weiter."], ["Nachfragen", "Könnten Sie die Frage bitte noch einmal wiederholen?"]]],
   ["part", "3", "Practice"],
   ["steps", ["Write five STAR stories in 6-8 sentences each", "Practise your German self-introduction until it takes 60 seconds", "Do a mock interview with a friend in English with one German question"]],
-  ["links", [["Interview practice", "#/interview"], ["German for IT jobs", "#/german"]]],
+  ["links", [["Interview practice", "#/interview"], ["Deutsch Academy (German)", "https://asifiu.github.io/deutsch-academy/"]]],
   ["sum", ["STAR: situation, task, action, result", "Five stories ready", "A 60-second German introduction"]]
 ],
 

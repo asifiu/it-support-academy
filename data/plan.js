@@ -470,7 +470,7 @@ window.PLAN = [
       lab: ["Write 5 STAR stories from your real jobs (difficult user, outage, learning fast, teamwork, mistake)",
             "Practise the German interview set in the German panel until you can say each answer without reading"],
       check: ["Tell me about yourself (90 seconds, EN and DE)"],
-      res: [["Interview practice in this app", "#/interview"], ["German for IT jobs in this app", "#/german"], ["Make it in Germany: working in Germany (official portal)", "https://www.make-it-in-germany.com/en/"]] },
+      res: [["Interview practice in this app", "#/interview"], ["Deutsch Academy, the German app", "https://asifiu.github.io/deutsch-academy/"], ["Make it in Germany: working in Germany (official portal)", "https://www.make-it-in-germany.com/en/"]] },
     { title: "ITIL mock exam and certificate decision",
       learn: ["40 questions, 60 minutes, pass mark 26 (65%)",
               "Ask the Agentur für Arbeit / Jobcenter about a Bildungsgutschein for the exam"],
