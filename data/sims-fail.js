@@ -377,5 +377,37 @@ Object.assign(window.SIMS = window.SIMS || {}, {
     [3, 2, "Quarterly audit: scan every tag", "During the audit IT scans the cupboard. LT-0412 turns up, still listed as deployed. The audit is what shows the gap."],
     [3, 2, "Check in LT-0412, status Pending", "IT checks it in (status Pending until it is wiped and tested), wipes it with the MDM, tests it, then sets it to Ready to Deploy.", { 2: "Record correct" }],
     [3, 3, "Offboarding ticket gets a return task", "New rule: the offboarding ticket has a task 'device returned and checked in in Snipe-IT', and devices go back only to IT, not to reception.", { 3: "Process fixed" }]
-  ], c: ["Snipe-IT says a laptop belongs to someone who left months ago, but it is in a cupboard. What fixes the process, not only the record?", ["Buy more laptops", "Make device return and check-in a task in the offboarding ticket and audit regularly", "Delete the asset record"], 1] }
+  ], c: ["Snipe-IT says a laptop belongs to someone who left months ago, but it is in a cupboard. What fixes the process, not only the record?", ["Buy more laptops", "Make device return and check-in a task in the offboarding ticket and audit regularly", "Delete the asset record"], 1] },
+
+  /* ---------- Added 2026-12-11: documentation, mail proof, Intune scripts ---------- */
+  f_kbstale: { t: "When it fails: the knowledge article that sends users the wrong way", s: "An outdated VPN article creates tickets instead of stopping them", a: ["Users", "Self-service portal", "Service desk", "Article owner"], p: "itsm/knowledge", st: [
+    [3, 1, "VPN client replaced last month", "The network team moved everyone to a new VPN client. Nobody linked the change to the knowledge article 'Connect to VPN from home', so it still shows the old client and old server name.", { 1: "Article outdated" }, true],
+    [0, 1, "Search: 'VPN from home'", "Users find the article, follow it step by step and install the old client again. It cannot connect.", { 0: "Still offline" }, true],
+    [0, 2, "Tickets: 'VPN broken'", "Twelve VPN tickets arrive in two days. Each agent fixes it by phone, but nobody touches the article, so the next user follows it again.", { 2: "Ticket wave" }, true],
+    [2, 2, "Report: tickets linked to the article", "The team lead checks which article the closed tickets were linked to. All twelve point to the same one. The data shows the article causes the tickets."],
+    [2, 1, "Flag article: 'Outdated, steps 2 to 4 wrong'", "Following KCS, the agent who finds the error flags it at once with the exact problem, instead of only telling a colleague.", { 1: "Flagged" }],
+    [3, 1, "Update, review, republish", "The owner rewrites the steps for the new client, adds a screenshot of the new sign-in, sets a review date and republishes. The old version is kept in the history.", { 1: "Current", 3: "Review in 6 months" }],
+    [3, 3, "Change template: 'Which articles does this affect?'", "Every change record now asks which knowledge articles must be updated before it closes. That stops the next stale article at the source.", { 3: "Process fixed" }],
+    [0, 1, "Search again", "Users follow the new steps and connect without calling.", { 0: "Connected", 2: "Tickets drop" }]
+  ], c: ["Many tickets are linked to one knowledge article and the article has old steps. What fixes it for good?", ["Hide the article from the portal forever", "Flag and update the article, and make changes name the articles they affect", "Tell users to always call the desk"], 1] },
+
+  f_tracedeliv: { t: "When it fails: 'the customer never got my mail'", s: "Message trace says Delivered, so the search moves to the other side", a: ["Sender", "Exchange Online", "Customer mail server", "Admin"], p: "exchange/exotrace", st: [
+    [0, 1, "Send offer to einkauf@kunde.example", "A sales colleague sends an offer with a PDF. Two days later the customer says it never arrived.", { 0: "Sent" }],
+    [0, 3, "Ticket: 'Exchange loses my mails'", "The first guess is that Microsoft lost the mail. Guessing wastes time; the trace gives proof.", { 3: "Ticket open" }, true],
+    [3, 1, "Get-MessageTraceV2 -SenderAddress ... -RecipientAddress ...", "The admin runs a trace for the sender, recipient and the last few days. One query can cover up to 10 days, and the data goes back 90 days.", { 3: "1 result" }],
+    [1, 3, "Status: Delivered", "For a mail to an outside address, Delivered means Exchange Online handed it to the customer's mail server. After that, Microsoft no longer controls it.", { 1: "Handed over" }],
+    [3, 1, "| Get-MessageTraceDetailV2", "Piping the result into the detail cmdlet shows each event with time stamps, including the send to the outside server. This is the proof for the customer.", { 3: "Proof ready" }],
+    [2, 2, "Customer IT checks its own filter", "With the time stamp and Message ID from the trace, the customer's IT finds the mail in their quarantine: their filter blocked the PDF.", { 2: "Found in quarantine" }, true],
+    [2, 0, "Released, sender allowed", "The customer releases the mail and adds an allow rule. The ticket is closed with the trace result attached.", { 0: "Offer received", 2: "Released" }]
+  ], c: ["Message trace shows an outgoing mail as Delivered, but the customer cannot find it. What is the next step?", ["Send it again ten times", "Give the customer the time stamp and Message ID so their IT can check junk, quarantine and filters", "Open a ticket with Microsoft"], 1] },
+
+  f_rem32: { t: "When it fails: the remediation that looks in the wrong registry", s: "A script runs in 32-bit PowerShell and never sees the 64-bit key", a: ["Admin", "Intune", "Laptop (IME)", "Registry"], p: "intune/introuble", st: [
+    [0, 1, "New remediation: check HKLM:\\SOFTWARE\\Contoso\\Agent", "The detection script reads a 64-bit registry key and exits with 1 when the value is wrong. 'Run script in 64-bit PowerShell' is left at No.", { 1: "Assigned" }],
+    [1, 2, "Run detection", "The Intune Management Extension starts the script in the 32-bit PowerShell host, because that is what No means.", { 2: "32-bit host" }, true],
+    [2, 3, "Read HKLM:\\SOFTWARE\\Contoso\\Agent", "On 64-bit Windows a 32-bit process is redirected to HKLM\\SOFTWARE\\WOW6432Node. The key is not there, so the script sees nothing.", { 3: "Redirected" }, true],
+    [2, 1, "Detection result wrong on every device", "The report looks strange: the script finds the 'problem' everywhere, remediation runs and changes nothing, and the next detection finds it again.", { 1: "Recurred, all devices" }, true],
+    [0, 2, "Read HealthScripts.log", "On one laptop the admin opens C:\\ProgramData\\Microsoft\\IntuneManagementExtension\\Logs\\HealthScripts.log and sees the script run and its output. Running the same script by hand in 64-bit PowerShell gives a different answer."],
+    [0, 1, "Set 'Run script in 64-bit PowerShell' to Yes", "The admin changes the setting (or opens the key inside the script with the .NET option RegistryView.Registry64) and tests on one device first.", { 1: "64-bit host" }],
+    [2, 3, "Run detection again", "Now the script reads the real 64-bit key. Only the devices that really have the wrong value are fixed.", { 2: "Correct result", 3: "Real key read" }]
+  ], c: ["A remediation reads HKLM:\\SOFTWARE\\... but finds nothing on 64-bit Windows. What is the likely cause?", ["The device is not licensed for Intune", "The script runs in the 32-bit PowerShell host and is redirected to WOW6432Node", "The detection script must exit with 0"], 1] }
 });
