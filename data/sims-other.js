@@ -363,5 +363,24 @@ Object.assign(window.SIMS = window.SIMS || {}, {
     [0, 2, "Whatever you offer", "No number gives away your position and sounds unprepared.", null, true],
     [0, 2, "One yearly gross range", "Target at the lower end, then stop talking.", { 2: "Within budget" }],
     [0, 2, "Training budget?", "If the salary is fixed, ask about certificates, home office or a review after probation."]
-  ], c: ["Which answer is best for the salary question?", ["Net per month", "A researched yearly gross range", "Whatever you offer"], 1] }
+  ], c: ["Which answer is best for the salary question?", ["Net per month", "A researched yearly gross range", "Whatever you offer"], 1] },
+
+  zabcheck: { t: "A foreign degree gets a German level", s: "anabin, the ZAB statement and the CV line", a: ["You", "anabin", "ZAB portal", "Recruiter"], p: "jobsearch/recognition", st: [
+    [0, 1, "Search university", "Look up the institution and the exact degree.", { 1: "Searching" }],
+    [1, 0, "Status H+/-", "Accepted only if the exact degree is listed too. It is listed.", { 1: "H+/-, degree listed" }],
+    [0, 2, "Apply online", "Degree certificate, transcript and school certificate as scans in your account.", { 2: "Documents in" }],
+    [0, 2, "Pay 208 euros", "Paid online in time; the check starts.", { 2: "In review" }],
+    [2, 0, "Statement ready", "After about three months: comparable to a German Bachelor.", { 0: "Statement received", 2: "Done" }],
+    [0, 3, "CV line", "B.Sc. Computer Science, ZAB: comparable to a German Bachelor.", { 3: "Level clear" }]
+  ], c: ["What does the ZAB statement tell an employer?", ["Which German level the degree matches", "That you may work in a regulated profession", "Your German language level"], 0] },
+
+  first90q: { t: "A good question in week two", s: "Try first, then ask with facts", a: ["You", "Knowledge base", "Senior admin", "User"], p: "jobsearch/first90", st: [
+    [3, 0, "Printer offline", "A user on the second floor cannot print.", { 0: "Ticket open" }],
+    [0, 2, "It doesn't work, what now?", "A question with no facts costs the senior time and shows no effort.", null, true],
+    [0, 1, "Search 'printer offline'", "The article lists the print server, the queue and the steps.", { 1: "Article found" }],
+    [0, 0, "Try for 15 minutes", "Ping works, the queue is paused on the print server.", { 0: "Facts collected" }],
+    [0, 2, "Queue paused: may I resume?", "I pinged the printer and found the queue paused. Should I resume it?", { 2: "Approves" }],
+    [0, 3, "Fixed, please test", "The user prints a test page and confirms.", { 3: "Printing" }],
+    [0, 1, "Update the article", "Add the paused queue case so the next person finds it.", { 0: "Ticket closed", 1: "Updated" }]
+  ], c: ["What makes the second question better than the first?", ["It is shorter", "It says what was tried and found, then asks", "It is in German"], 1] }
 });

@@ -12,10 +12,15 @@
    BGB 623 (written form for notice), TzBfG 14 (2 years, 3 extensions, written form), ArbZG 3/4/5, BUrlG 3,
    GewO 109 (Zeugnis, electronic form with consent), NachwG 2 (text form since 2025). Minimum wage 13.90 EUR (2026)
    and 14.60 EUR (2027) on bundesregierung.de. No salary figures are given: the learner looks them up.
+   Part 3 (2026-12-11): recognition of foreign degrees and training, and the first 90 days in a new IT job.
+   Checked 2026-12-11: ZAB Zeugnisbewertung fee 208 EUR, online account, not a licence for regulated professions,
+   comparability needed for the Blue Card (zab.kmk.org); about 3 months when documents are complete, at least
+   Bachelor level, anabin H+ and H+/- rules (anerkennung-in-deutschland.de, anabin.kmk.org); IHK FOSA rates
+   foreign vocational training comparable to IHK professions, full or partial equivalence (ihk-fosa.de).
    Hiring process steps come from data/market.js (75 analysed ads, aggregated). No personal data. */
 window.COURSES = (window.COURSES || []).concat([
-{ id: "jobsearch", title: "Job search in Germany", icon: "trophy", level: "Beginner", hours: 9,
-  short: "How IT support and sysadmin jobs in Germany are really found and won: job boards and alerts, the German CV, the cover letter and application forms, every step of the interview process up to the trial day, the employment contract and the salary question. Each module ends with a hands-on task you do for your own search.",
+{ id: "jobsearch", title: "Job search in Germany", icon: "trophy", level: "Beginner", hours: 11,
+  short: "How IT support and sysadmin jobs in Germany are really found and won: job boards and alerts, the German CV, the cover letter and application forms, every step of the interview process up to the trial day, the employment contract, the salary question, recognition of foreign qualifications and the first 90 days in the new job. Each module ends with a hands-on task you do for your own search.",
   cert: "No exam: the result is a finished CV, a letter template, a job tracker and a practised interview",
   res: [
     ["Bundesagentur für Arbeit: Jobsuche", "https://www.arbeitsagentur.de/jobsuche/"],
@@ -32,6 +37,10 @@ window.COURSES = (window.COURSES || []).concat([
     ["Official tax calculator (Bundesministerium der Finanzen)", "https://www.bmf-steuerrechner.de/"],
     ["BGB section 622: notice periods", "https://www.gesetze-im-internet.de/bgb/__622.html"],
     ["GewO section 109: the Zeugnis", "https://www.gesetze-im-internet.de/gewo/__109.html"],
+    ["Anerkennung in Deutschland (official recognition portal)", "https://www.anerkennung-in-deutschland.de/"],
+    ["anabin: foreign degrees and universities (ZAB)", "https://anabin.kmk.org/"],
+    ["ZAB statement of comparability", "https://zab.kmk.org/en/statement-comparability"],
+    ["IHK FOSA: recognition of vocational qualifications", "https://www.ihk-fosa.de/"],
     ["TzBfG section 14: fixed-term contracts", "https://www.gesetze-im-internet.de/tzbfg/__14.html"],
     ["Make it in Germany: the work contract", "https://www.make-it-in-germany.com/en/working-in-germany/work-contract"],
     ["Bundesregierung: minimum wage 2026", "https://www.bundesregierung.de/breg-de/aktuelles/mindestlohn-steigt-2391010"]
@@ -424,6 +433,127 @@ window.COURSES = (window.COURSES || []).concat([
     ["How should you answer the salary question?", ["Say 'whatever you offer'", "One number or a narrow yearly gross range, then stop", "Ask them to name a number first, always", "Give your current net salary"], 1],
     ["Which item is NOT a social insurance on the payslip?", ["Rentenversicherung", "Krankenversicherung", "Lohnsteuer", "Arbeitslosenversicherung"], 2],
     ["The salary cannot go higher. What is a sensible next question?", ["Ask for a company car", "Ask about a training budget and a salary review after probation", "Withdraw immediately", "Ask for cash payments"], 1]
+  ] },
+
+  { id: "recognition", title: "Foreign degrees and training: recognition for IT jobs", level: "Foundation", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "In Germany, a few jobs are regulated by law: doctors, teachers, and anyone who wants the protected title Ingenieur. Most IT support and sysadmin jobs are not: no law says who may do them, so an employer can hire you with a foreign degree or no degree at all. Recognition is then not required, but an official paper that says what your qualification equals in Germany makes your CV easier to trust, and some visa routes need it."],
+    ["h", "Three paths, one question: what does my qualification equal here?"],
+    ["parts", [
+      ["University degree (Bachelor or higher)", "ZAB Zeugnisbewertung: an official statement that places your degree in the German system, for example on Bachelor level. First check anabin."],
+      ["Vocational training (for example an IT training similar to Fachinformatiker)", "IHK FOSA: the recognition office of the Chambers of Industry and Commerce for foreign training comparable to an IHK profession. The result is a decision (Bescheid) of full or partial equivalence."],
+      ["Regulated profession", "Formal recognition by the responsible authority is needed before you may work. This is rare in IT support."]
+    ]],
+    ["eg", "Recognition is like a driver signing a device: the laptop worked before, but the signature tells Windows it can be trusted without a long check. Your degree already has value; the German paper tells a recruiter that value in words they know."],
+    ["part", "2", "Go deeper"],
+    ["h", "Step 1: look up your university in anabin"],
+    ["p", "anabin is the free database of the Central Office for Foreign Education (ZAB). Search your university and your degree. The status of the institution is the first thing to read."],
+    ["parts", [
+      ["H+", "The institution is state or state-recognised and is accepted in Germany."],
+      ["H+/-", "Accepted only under extra conditions. Your exact degree must also be listed for the institution."],
+      ["Not listed or another status", "No clear answer from the database. A ZAB statement can still give one; ask an advice centre before paying."]
+    ]],
+    ["h", "Step 2: the ZAB statement of comparability (Zeugnisbewertung)"],
+    ["steps", [
+      "Check that your degree is at least on Bachelor level; ZAB only rates higher education degrees",
+      "Prepare scans: the degree certificate in the original language, the transcript with subjects and grades, and your school leaving certificate",
+      "Create an account on the ZAB portal and apply online; documents and messages all go through the account",
+      "Pay the fee online: 208 euros (ZAB fee page, checked December 2026); the time to pay is normally three weeks",
+      "Wait: when all documents are complete it usually takes about three months (anerkennung-in-deutschland.de)",
+      "Download the digital statement and put one line on your CV, for example: B.Sc. Computer Science, ZAB: comparable to a German Bachelor"
+    ]],
+    ["warn", "The ZAB statement is not a work licence and not an admission to study. It only tells employers and authorities which German level your degree matches. For the EU Blue Card and some visas, the comparability of a degree must be shown, and this statement is the usual proof."],
+    ["h", "Step 3: vocational qualifications at IHK FOSA"],
+    ["p", "If you have a foreign vocational qualification, IHK FOSA compares its content and length with the German training, for example the IHK profession Fachinformatiker. The answer is full equivalence, or partial equivalence with a list of what is missing. Partial is still useful: it shows exactly which skills to add, often through an adaptation course or work experience."],
+    ["h", "Which one do I need for an IT support job?"],
+    ["parts", [
+      ["Applying inside Germany, non-regulated IT job", "Not required. A comparability statement still helps when the ad asks for a degree or Ausbildung."],
+      ["Visa or Blue Card route", "Check the official requirements first; comparability of the degree is often part of them."],
+      ["Public sector jobs (TVöD, TV-L)", "The pay grade can depend on the level of your degree, so HR often asks for the ZAB statement."],
+      ["No degree, no training", "Certificates, a home lab and real tickets count more. Put them clearly on the CV."]
+    ]],
+    ["h", "German you will use"],
+    ["parts", [
+      ["Ich habe einen ausländischen Hochschulabschluss in Informatik.", "I have a foreign university degree in computer science."],
+      ["Die Zeugnisbewertung der ZAB liegt vor.", "The ZAB statement of comparability is available."],
+      ["Mein Abschluss ist mit einem deutschen Bachelor vergleichbar.", "My degree is comparable to a German Bachelor."],
+      ["Die Anerkennung ist beantragt.", "Recognition has been applied for."]
+    ]],
+    ["tip", "Free advice exists before you pay anything: the Anerkennungs-Finder on anerkennung-in-deutschland.de shows the responsible office for your exact job title and the advice centres near you."],
+    ["sum", ["Most IT jobs are not regulated: recognition is optional but helpful", "University degree: anabin first, then the ZAB statement (208 euros, about three months)", "Vocational training: IHK FOSA, full or partial equivalence", "Public sector and visa routes often need the paper", "One clear line on the CV says what your qualification equals"]],
+    ["part", "3", "Practice"],
+    ["steps", [
+      "Search your university in anabin and write down its status (H+, H+/- or other) and whether your degree is listed",
+      "Use the Anerkennungs-Finder with your target job title and note what it says about regulation",
+      "Decide: ZAB, IHK FOSA, both, or neither yet. Write one sentence why",
+      "List the documents you already have as scans and the ones you still need",
+      "Write the CV line for your education, in English and in German"
+    ]],
+    ["links", [["The German CV", "#/module/jobsearch/cv"], ["Where IT jobs are found", "#/module/jobsearch/search"], ["Wortschatz", "#/wort"]]],
+    ["done", ["I know if my target job is regulated", "I know my university's anabin status", "I know which office rates my qualification", "My CV has one clear line about the German level of my education"]]
+  ], quiz: [
+    ["Do you need formal recognition to work as IT support in Germany?", ["Yes, always", "Usually not, because most IT jobs are not regulated", "Only in Berlin", "Only for jobs in English"], 1],
+    ["Which office rates a foreign university degree?", ["IHK FOSA", "The ZAB, with a Zeugnisbewertung", "The Bundesagentur für Arbeit", "The employer's HR team"], 1],
+    ["Your university shows H+/- in anabin. What does that mean?", ["Not accepted at all", "Accepted only if your exact degree is also listed", "Accepted with no conditions", "Only for medicine"], 1],
+    ["What does a ZAB statement NOT do?", ["Place the degree on a German level", "Help in public sector pay grades", "Give permission to work in a regulated profession", "Support a Blue Card application"], 2],
+    ["IHK FOSA finds partial equivalence. What is the useful next step?", ["Give up", "Use the list of missing parts to plan courses or experience", "Hide the result", "Apply to ZAB instead"], 1]
+  ] },
+
+  { id: "first90", title: "The first 90 days in a new IT job", level: "Professional", blocks: [
+    ["part", "1", "Big picture"],
+    ["one", "The offer is signed, but the probation period is the real final interview. It often lasts six months, and the first 90 days decide how your team sees you. People are not looking for the person who knows everything; they look for someone who is reliable, writes good tickets, asks clear questions and does not break things."],
+    ["h", "Three phases"],
+    ["parts", [
+      ["Days 1 to 30: learn", "Accounts, tools, people, the ticket system, the documentation. Shadow colleagues. Write everything down."],
+      ["Days 31 to 60: contribute", "Take your own tickets end to end. Fix one small thing that annoys the team, for example a missing knowledge article."],
+      ["Days 61 to 90: own", "Own a small area (printers, onboarding accounts, a script). Ask your manager for feedback before the end of probation, not on the last day."]
+    ]],
+    ["eg", "A new job is like taking over an unknown network: first you map it (who, what, where), then you make small safe changes, and only then do you redesign anything. Changing the core switch on day three is how outages start."],
+    ["part", "2", "Go deeper"],
+    ["h", "Week 1 checklist"],
+    ["steps", [
+      "Check every access: laptop, MFA, mail, ticket tool, password manager, remote tools, admin accounts kept separate from your normal account",
+      "Find the documentation: wiki or knowledge base, network plan, escalation list, on-call rules",
+      "Learn the ticket rules: categories, priorities, SLA times, when to escalate and to whom",
+      "Ask who owns what: servers, Microsoft 365, network, phones, purchasing, HR systems",
+      "Start your own notes file: commands, contacts, the questions you asked and the answers"
+    ]],
+    ["h", "Habits that build trust"],
+    ["parts", [
+      ["Close the loop", "Every ticket gets a clear last note: what you found, what you did, how the user confirmed it works."],
+      ["Ask well", "Before you ask, try for 15 minutes and write what you tried. Then ask with the facts: 'I checked A and B, the log says C. Should I try D?'"],
+      ["Change with care", "No change on production without the team's process: ticket, approval, a rollback plan. Even a small Group Policy can hit every PC."],
+      ["Document as you go", "When an answer was hard to find, write the knowledge article. The team will remember it."],
+      ["Say no to secrets in chat", "Passwords never go into chat or email. Use the password manager or a one-time link."]
+    ]],
+    ["warn", "In probation, either side can end the contract with a two-week notice and without a reason (BGB 622). So ask for feedback early, around week six, while there is still time to change something."],
+    ["h", "The feedback talk"],
+    ["p", "Prepare three things: what you have done (numbers help: tickets closed, articles written), what you want to learn next, and one question about what the manager expects by the end of probation."],
+    ["parts", [
+      ["Hätten Sie Zeit für ein kurzes Feedbackgespräch?", "Would you have time for a short feedback talk?"],
+      ["Was kann ich in den nächsten Wochen besser machen?", "What can I do better in the next weeks?"],
+      ["Was erwarten Sie bis zum Ende der Probezeit von mir?", "What do you expect from me by the end of probation?"],
+      ["Ich habe dazu einen Wissensartikel geschrieben.", "I have written a knowledge article about it."],
+      ["Ich kläre das und melde mich bis heute Nachmittag.", "I will clarify it and get back to you by this afternoon."]
+    ]],
+    ["tip", "German at work grows fastest with fixed phrases you reuse every day. Pick five phrases from your team's tickets and calls each week and add them to your Wortschatz list."],
+    ["sum", ["Probation is the last interview", "Learn, contribute, own: 30, 60, 90 days", "Close every ticket with a clear last note", "Ask with facts after you tried", "Ask for feedback around week six"]],
+    ["part", "3", "Practice"],
+    ["steps", [
+      "Write your own 30-60-90 plan for an IT support job: three goals per phase",
+      "Make a week 1 checklist from the list above and add two items for your target company type",
+      "Rewrite one weak question ('It doesn't work, what now?') into a question with facts",
+      "Write a final ticket note for a solved printer problem in three sentences",
+      "Say the five German feedback phrases out loud until they feel natural"
+    ]],
+    ["links", [["Contract, probation and reference", "#/module/jobsearch/contract"], ["Interview questions", "#/interview"], ["Wortschatz", "#/wort"]]],
+    ["done", ["I have a written 30-60-90 plan", "I have a week 1 checklist", "I can ask a question with facts", "I can ask for feedback in German"]]
+  ], quiz: [
+    ["What is the main goal of days 1 to 30?", ["Redesign the network", "Learn: accounts, tools, people and documentation", "Ask for a raise", "Close the most tickets in the team"], 1],
+    ["What makes a good question to a colleague?", ["Asking immediately without trying", "Saying what you tried and what you found, then asking", "Asking in a private chat with a password", "Waiting until the end of the week"], 1],
+    ["When is a good time to ask for feedback in a six-month probation?", ["On the last day", "Never", "Around week six", "Only after one year"], 2],
+    ["What belongs in the last note of a ticket?", ["Only 'done'", "What you found, what you did, and how the user confirmed it works", "The user's password", "Nothing"], 1],
+    ["A colleague asks for an admin password in Teams chat. What do you do?", ["Send it quickly", "Share it through the password manager or a one-time link", "Post it in the team channel", "Write it in the ticket"], 1]
   ] }
 
 
