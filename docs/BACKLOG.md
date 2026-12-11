@@ -4,11 +4,11 @@ The daily improvement job takes the first unchecked item, builds it, tests it, p
 Asif can reorder or add items at any time; the job always follows this file.
 
 ## Rules for every change
-- Plain, simple English (B2); German content at the level it is written for.
+- Plain, simple English (B2).
 - No text, word lists or exercises copied from Schritte plus neu or any other book. Follow the same themes and grammar order where known, write everything new.
 - Facts about exams, versions and products must be checked on the vendor's website first. If sources disagree, say so in the content.
 - No em dashes. No green colour. Keep the existing block formats (see data/lessons.js header).
-- Every module ends with a quiz; every German unit has gap, word-order and write-your-own exercises.
+- Every module ends with a quiz.
 - Run the validation scripts and the browser test before publishing. Bump VERSION in sw.js.
 
 ## Security (do first)
@@ -27,16 +27,8 @@ Each run: take the next course below and grow it into a full road: at least 3 Fo
 - [ ] New: Security operations for admins
 - [ ] Translate course content into German (data/*-de.js), course by course, so the app can be used fully in German
 
-## German (priority 2)
-- [x] A2.2: done 2026-12-02 (data/deutsch-a22.js, 7 units). Next step for this level: more drills per unit
-- [x] B1.2: done 2026-12-02 (data/deutsch-b12.js, 7 units)
-- [x] A1.1: done 2026-12-02 (data/deutsch-a1.js)
-- [x] A1.2: done 2026-12-02 (data/deutsch-a1.js)
-- [x] B2: done 2026-12-02 (data/deutsch-b2.js, 7 job-focused units)
-- [ ] More Deutsch Arcade games: listening quiz with IT phone calls, Präpositionen-Sprint, Adjektivendungen-Duell. Präpositionen-Sprint done 2026-12-08 (data/deutsch-praep.js). Adjektivendungen-Duell done 2026-12-09 (data/deutsch-adj.js). Next: the listening quiz built on data/hoeren.js
-- [x] IT vocabulary pack: done inside Wortschatz (2000 words, data/wortschatz-*.js)
-- [ ] Wortschatz: grow to 3000 words (B1.2 and B2 topics: health system, environment debate, job interview, contracts); append new topics in a new file, never reorder existing words (progress keys use the position)
-- [x] Listening practice: done 2026-12-07 as "Hören" (data/hoeren.js, js/hoeren.js): 12 IT hotline calls A2 to B2 with questions, transcript and key words. Next: 12 more calls (field visit, phone with HR, on-call night call, vendor support call)
+## German
+- German learning moved to Deutsch Academy on 2026-12-11 (its own repo and backlog). Do not add German course content here.
 
 ## Simulations in modules (from 2026-12-08, his main wish: "simulation in my learning paths")
 - [x] Every module has a simulation: done 2026-12-08 (171 simulations across all 182 modules; compact format in data/sims-net.js, sims-ms.js, sims-dev.js, sims-other.js, placed by data/sims-place.js)
